@@ -8,8 +8,10 @@
 //   icon     leadingIcon / trailingIcon (18 / 16 / 14px slot)
 //   states   hover (CSS), disabled, loading (spinner on the hover fill)
 //
-// Colours live in globals.css as --cta-* tokens. Disabled follows the theme:
-// the design's Disabled-D on dark, Disabled-L on light.
+// Built on Orca v1.0 tokens: colours are the sm-color-cta-* tokens, type is
+// the Orca cta style for the size (sm-font-cta-l / m / s), spacing is the
+// space-* scale. Styles in styles/cta-button.css. Disabled follows the theme:
+// cta.disabled.1 on dark, cta.disabled.2 on light.
 //
 // Separate from components/ui/button.tsx (the generic react-aria button) so
 // adopting this design is an explicit, screen-by-screen change.
@@ -37,6 +39,12 @@ export interface CtaButtonProps
 }
 
 const SPINNER: Record<CtaSize, number> = { lg: 18, md: 16, sm: 14 };
+// Orca type style per button size.
+const TYPE: Record<CtaSize, string> = {
+  lg: 'sm-font-cta-l',
+  md: 'sm-font-cta-m',
+  sm: 'sm-font-cta-s',
+};
 
 export function CtaButton({
   kind = 'primary',
@@ -63,6 +71,7 @@ export function CtaButton({
       className={cn(
         'cta-btn',
         `cta-btn-${size}`,
+        TYPE[size],
         `cta-btn-${tone}`,
         loading && 'cta-btn-loading',
         fullWidth && 'w-full',

@@ -1,0 +1,117 @@
+/* Theme layer over Orca (styles/orca/tokens.css).
+   Orca's semantic tokens carry both themes side by side (surface.light.*,
+   surface.dark.*); this file picks the right one for the active theme so a
+   component can ask for "the page colour" once. :root is light, :root.dark is
+   dark (next-themes sets the class).
+
+   The --buy-* names are the ones spout-client-web uses today. Keeping them as
+   aliases means the app can switch to Orca by importing these files, with no
+   renames first, and move to the --sm-* names screen by screen. */
+
+:root {
+  /* Figtree is loaded by next/font as --font-sans; Orca's UI face uses it. */
+  --font-ui: var(--font-sans), "Figtree", system-ui, sans-serif;
+
+  /* Light theme. */
+  --buy-page-bg: var(--sm-color-surface-light-primary);
+  --buy-surface-2: var(--sm-color-surface-light-secondary);
+  --buy-text: var(--sm-color-text-dark-primary);
+  --buy-text-secondary: var(--sm-color-text-grey-4);
+  --buy-text-muted: var(--sm-color-text-grey-3);
+  --buy-border-2: var(--sm-color-border-light-1);
+  --cta-disabled-bg: var(--sm-color-cta-disabled-2);
+}
+
+:root.dark {
+  --buy-page-bg: var(--sm-color-surface-dark-primary);
+  --buy-surface-2: var(--sm-color-surface-dark-secondary);
+  --buy-text: var(--sm-color-text-light-primary);
+  --buy-text-secondary: var(--sm-color-text-light-secondary);
+  --buy-text-muted: var(--sm-color-text-grey-1);
+  --buy-border-2: var(--sm-color-border-dark-1);
+  --cta-disabled-bg: var(--sm-color-cta-disabled-1);
+}
+
+/* ── Pending design ──────────────────────────────────────────────────────────
+   Orca v1.0 does not define these yet. Each keeps the value in use today and
+   needs a token from design before it can move into Orca. Do not reuse them
+   for new work without asking. */
+:root {
+  /* Hover background for neutral controls (Orca: no hover backgrounds). */
+  --buy-hover: #f4f4f4;
+  /* Keyboard focus ring (Orca: no focus states). */
+  --buy-focus-ring: rgba(8, 37, 103, 0.4);
+  /* Pill corners for the CTA button and the badge. Figma's button uses radius-50p as 50px;
+     Orca's --border-radius-50p is 50%, which makes a wide button an oval, and
+     Orca has no pill token. */
+  --pending-radius-pill: 50px;
+  /* Icon sizes in the CTA button, 18 / 16 / 14px; the badge icon uses the
+     16px one (Orca: no icon set yet). */
+  --pending-icon-l: 18px;
+  --pending-icon-m: 16px;
+  --pending-icon-s: 14px;
+  /* The select's chevron is 20px (Orca: no icon set yet). */
+  --pending-icon-xl: 20px;
+  /* Dropdown "more" button, 28 x 26px (Orca: no control sizes). */
+  --pending-menu-button-w: 28px;
+  --pending-menu-button-h: 26px;
+  /* Dropdown menu width, 160px in Figma, and its 1px outline (Orca: no
+     border width tokens). */
+  --pending-menu-w: 160px;
+  --pending-stroke-menu: 1px;
+  /* Background colour transition on hover (Orca: no motion tokens). */
+  --pending-motion-fast: 140ms;
+  /* Top divider stroke on the button dock, 2px in Figma (Orca: no border
+     width tokens). */
+  --pending-stroke-divider: 2px;
+  /* One turn of the loading spinner (Orca: no motion tokens). */
+  --pending-motion-spin: 800ms;
+  /* UI pill stroke, 1.5px outside the pill in Figma (Orca: no border
+     width tokens). */
+  --pending-stroke-pill: 1.5px;
+  /* UI pill stroke colours. The Components file numbers its borders
+     differently from Orca: its Light 1-4 are Orca's border.light.primary,
+     .secondary, .tertiary and .1. Its Dark 4 and Dark 5 have no Orca token:
+     Dark 4 (#041D56) matches no Orca primitive; Dark 5 matches one. */
+  --pending-color-border-dark-4: #041d56;
+  --pending-color-border-dark-5: var(--neutral-810);
+  /* Toast shadow, as in Figma (Orca: no shadow or elevation tokens). */
+  --pending-shadow-toast: 0 4px 12px 0 rgba(0, 0, 0, 0.1),
+    0 1px 8px 0 rgba(17, 17, 17, 0.05);
+  /* Banner bottom divider, 1.5px inside the banner in Figma (Orca: no
+     border width tokens). */
+  --pending-stroke-banner: 1.5px;
+  /* Search bar outline, 1.25px inside the field in Figma (Orca: no border
+     width tokens). */
+  --pending-stroke-search: 1.25px;
+  /* Input field and select outline, 1.5px inside the field in Figma (Orca:
+     no border width tokens). */
+  --pending-stroke-input: 1.5px;
+  /* Select and dropdown menu row hover on dark: white at 10% in Figma
+     (Orca: no hover backgrounds, and no 10% opacity step). */
+  --pending-color-menu-hover-dark: rgba(255, 255, 255, 0.1);
+  /* Radio button and checkbox sizes, 16 / 14 / 12px (Orca: no control
+     sizes). Their outlines scale with the size. */
+  --pending-control-l: 16px;
+  --pending-control-m: 14px;
+  --pending-control-s: 12px;
+  /* Banner fills, left to right, as in Figma (Orca: no gradient tokens; the
+     colours are raw values in the design). Positive, Special and
+     Informative are partly transparent, so the page shows through. */
+  --pending-gradient-banner-default: linear-gradient(to right, #262a33, #4a69a2 50%, #262a33);
+  --pending-gradient-banner-caution: linear-gradient(to right, #2d2d22, #7d7438 50%, #2d2d22);
+  --pending-gradient-banner-positive: linear-gradient(to right, #a7ff87e0, #0057ff4d);
+  --pending-gradient-banner-special: linear-gradient(to right, #ff8d87e0, #4000ff4d);
+  --pending-gradient-banner-informative: linear-gradient(to right, #87cbffe0, #004dff4d);
+}
+:root.dark {
+  --buy-hover: #2a2a2a;
+  --buy-focus-ring: rgba(255, 255, 255, 0.4);
+}
+
+/* UI pill type, Figma "Font / Semantic / UI Pill / Large, Medium, Small".
+   Orca v1.0 has no UI pill styles, so these are built from Orca's type
+   primitives until design adds them to the type scale. */
+.pending-font-ui-pill-l { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-15); line-height: var(--leading-20); letter-spacing: var(--tracking-0); }
+.pending-font-ui-pill-m { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-14); line-height: var(--leading-16); letter-spacing: var(--tracking-0); }
+.pending-font-ui-pill-s { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-12); line-height: var(--leading-14); letter-spacing: var(--tracking-0); }

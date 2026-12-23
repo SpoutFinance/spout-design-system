@@ -1,0 +1,85 @@
+/* Toast (components/ui/toast.tsx, Figma Components 324:15697 and
+   324:15946), on Orca v1.0 tokens. The shadow, the 16px icon size and the
+   focus ring come from the "Pending design" block in styles/theme.css.
+
+   Figma: 16px padding, radius 12; 6px between icon and text and between
+   title and description; the close button sits 56px clear of the text. In
+   the 409px frames that leaves the 283px text column of the design. The
+   icons are the design's SVGs used as masks, so their colour comes from an
+   Orca icon token. */
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  column-gap: var(--space-19);
+  padding: var(--space-9);
+  border-radius: var(--border-radius-12);
+  background-color: var(--toast-bg);
+  box-shadow: var(--pending-shadow-toast);
+}
+
+.toast-body {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.toast-icon {
+  flex-shrink: 0;
+  width: var(--pending-icon-m);
+  /* The design's check mark is 16 x 19.33px. */
+  aspect-ratio: 16 / 19.3333;
+  background-color: var(--toast-icon);
+  mask: url("/icons/toast/status-icon.svg") center / contain no-repeat;
+}
+
+.toast-text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.toast-title,
+.toast-description {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+.toast-title { color: var(--toast-title); }
+.toast-description { color: var(--toast-description); }
+
+.toast-close {
+  flex-shrink: 0;
+  width: var(--pending-icon-m);
+  height: var(--pending-icon-m);
+  padding: 0;
+  border: none;
+  background-color: var(--sm-color-icon-3);
+  mask: url("/icons/toast/close.svg") center / contain no-repeat;
+  cursor: pointer;
+}
+.toast-close:focus-visible {
+  outline: var(--space-2) solid var(--buy-focus-ring);
+  outline-offset: var(--space-2);
+}
+
+/* Mode: fill and text. */
+.toast[data-mode='light'] {
+  --toast-bg: var(--sm-color-bg-light-1);
+  --toast-title: var(--sm-color-text-dark-primary);
+  --toast-description: var(--sm-color-text-dark-primary);
+}
+.toast[data-mode='dark'] {
+  --toast-bg: var(--sm-color-bg-dark-4);
+  --toast-title: var(--sm-color-text-light-primary);
+  --toast-description: var(--sm-color-text-light-secondary);
+}
+
+/* Type: the status icon's colour, the same in both modes as in Figma. */
+.toast[data-type='success'] { --toast-icon: var(--sm-color-icon-9); }
+.toast[data-type='warning'] { --toast-icon: var(--sm-color-icon-6); }
+.toast[data-type='error'] { --toast-icon: var(--sm-color-icon-7); }
+.toast[data-type='informative'] { --toast-icon: var(--sm-color-icon-11); }
+.toast[data-type='neutral'] { --toast-icon: var(--sm-color-icon-3); }

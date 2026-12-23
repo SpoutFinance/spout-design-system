@@ -1,0 +1,111 @@
+/* Dropdown (components/ui/dropdown.tsx, Figma Components 471:7484), on
+   Orca v1.0 tokens. Sizes, the dark row hover and the focus ring come from
+   the "Pending design" block in styles/theme.css. Item text is
+   sm-font-input-l-strong.
+
+   Figma: the ••• button is 28 x 26px, radius 4: no fill by default, then
+   the hover and pressed fills. Its dots are the design's SVG used as a mask,
+   so their colour comes from an Orca icon token. The menu sits 8px below
+   the button, 160px wide, a 1px outline, radius 4, 10px top and bottom and
+   14px side padding; rows 36px tall, 8px apart, radius 4, content 6px in,
+   6px between icon and label. */
+
+.dropdown {
+  position: relative;
+  /* inline-flex, not inline-block: no line box under the button, so the
+     menu sits exactly 8px below it. */
+  display: inline-flex;
+  vertical-align: top;
+}
+
+.dropdown-button {
+  display: inline-flex;
+  width: var(--pending-menu-button-w);
+  height: var(--pending-menu-button-h);
+  padding: 0;
+  border: none;
+  border-radius: var(--border-radius-4);
+  background-color: transparent;
+  cursor: pointer;
+}
+.dropdown-button:hover { background-color: var(--dd-button-hover); }
+.dropdown[data-open] .dropdown-button { background-color: var(--dd-button-pressed); }
+.dropdown-button:focus-visible {
+  outline: var(--space-2) solid var(--buy-focus-ring);
+  outline-offset: var(--space-2);
+}
+.dropdown-dots {
+  width: 100%;
+  height: 100%;
+  background-color: var(--dd-icon);
+  mask: url("/icons/dropdown/more.svg") center / contain no-repeat;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + var(--space-5));
+  left: 0;
+  z-index: 10;
+  display: flex;
+  width: var(--pending-menu-w);
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-8);
+  border-radius: var(--border-radius-4);
+  background-color: var(--dd-menu-bg);
+  /* A 1px outline inside the edge, as in Figma. */
+  box-shadow: inset 0 0 0 var(--pending-stroke-menu) var(--dd-menu-line);
+}
+
+.dropdown-item {
+  display: flex;
+  height: var(--space-14);
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-4);
+  border: none;
+  border-radius: var(--border-radius-4);
+  background-color: transparent;
+  color: var(--dd-text);
+  text-align: left;
+  cursor: pointer;
+}
+.dropdown-item:hover:not(:disabled),
+.dropdown-item:focus-visible {
+  outline: none;
+  background-color: var(--dd-row-hover);
+}
+.dropdown-item:disabled { color: var(--dd-text-disabled); cursor: not-allowed; }
+
+/* The 18px icon slot; icons are coloured with currentColor or a token. */
+.dropdown-item-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--pending-icon-l);
+  height: var(--pending-icon-l);
+}
+.dropdown-item-icon > * { width: 100%; height: 100%; }
+
+/* Modes. */
+.dropdown[data-mode='light'] {
+  --dd-icon: var(--sm-color-icon-4);
+  --dd-button-hover: var(--sm-color-bg-light-4);
+  --dd-button-pressed: var(--sm-color-bg-light-6);
+  --dd-menu-bg: var(--sm-color-bg-light-1);
+  /* Figma's Border / Light 4 is Orca's border.light.1. */
+  --dd-menu-line: var(--sm-color-border-light-1);
+  --dd-text: var(--sm-color-text-dark-primary);
+  --dd-text-disabled: var(--sm-color-text-disabled-3);
+  --dd-row-hover: var(--sm-color-bg-light-4);
+}
+.dropdown[data-mode='dark'] {
+  --dd-icon: var(--sm-color-icon-1);
+  --dd-button-hover: var(--sm-color-bg-dark-6);
+  --dd-button-pressed: var(--sm-color-bg-dark-7);
+  --dd-menu-bg: var(--sm-color-bg-dark-8);
+  --dd-menu-line: var(--sm-color-border-dark-1);
+  --dd-text: var(--sm-color-text-light-primary);
+  --dd-text-disabled: var(--sm-color-text-disabled-1);
+  --dd-row-hover: var(--pending-color-menu-hover-dark);
+}

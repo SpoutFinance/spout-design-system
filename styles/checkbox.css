@@ -1,0 +1,85 @@
+/* Checkbox (components/ui/checkbox.tsx, Figma Components 405:4732), on Orca
+   v1.0 colour and radius tokens. Sizes and the focus ring come from the
+   "Pending design" block in styles/theme.css.
+
+   Figma: 16 / 14 / 12px boxes with radius 4; the outline is 1 / 0.875 /
+   0.75px, which is 1/16 of the size; the tick is 3/4 of the size, centred.
+   The tick is the design's SVG used as a mask, so its colour comes from an
+   Orca icon token. The real input sits invisibly on top, so clicks and keys
+   work natively. */
+
+.checkbox {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--cb-size);
+  height: var(--cb-size);
+  vertical-align: middle;
+}
+.checkbox-lg { --cb-size: var(--pending-control-l); }
+.checkbox-md { --cb-size: var(--pending-control-m); }
+.checkbox-sm { --cb-size: var(--pending-control-s); }
+
+.checkbox-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.checkbox-input:disabled { cursor: not-allowed; }
+
+.checkbox-mark {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--border-radius-4);
+  background-color: var(--cb-fill, transparent);
+  /* An inset shadow, not a border: browsers round border widths to whole
+     pixels, which would lose the 0.875 and 0.75px outlines. */
+  box-shadow: inset 0 0 0 calc(var(--cb-size) / 16) var(--cb-line);
+  pointer-events: none;
+}
+.checkbox-mark::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--cb-size) * 3 / 4);
+  height: calc(var(--cb-size) * 3 / 4);
+  translate: -50% -50%;
+  background-color: var(--cb-tick);
+  mask: url("/icons/checkbox/check.svg") center / contain no-repeat;
+  opacity: 0;
+}
+.checkbox-input:checked + .checkbox-mark::after { opacity: 1; }
+
+.checkbox-input:focus-visible + .checkbox-mark {
+  outline: var(--space-2) solid var(--buy-focus-ring);
+  outline-offset: var(--space-2);
+}
+
+/* Default: outline only. */
+.checkbox[data-mode='dark'] { --cb-line: var(--sm-color-icon-2); }
+.checkbox[data-mode='light'] { --cb-line: var(--sm-color-icon-3); }
+
+/* Selected: navy box, white tick, in both modes. */
+.checkbox .checkbox-input:checked + .checkbox-mark {
+  --cb-fill: var(--sm-color-cta-primary);
+  --cb-line: var(--sm-color-border-dark-3);
+  --cb-tick: var(--sm-color-icon-1);
+}
+
+/* Disabled: grey box and a grey tick when checked. */
+.checkbox[data-mode='dark'] .checkbox-input:disabled + .checkbox-mark {
+  --cb-fill: var(--sm-color-cta-disabled-1);
+  --cb-line: var(--sm-color-icon-4);
+  --cb-tick: var(--sm-color-icon-3);
+}
+.checkbox[data-mode='light'] .checkbox-input:disabled + .checkbox-mark {
+  --cb-fill: var(--sm-color-icon-2);
+  --cb-line: var(--sm-color-icon-2);
+  --cb-tick: var(--sm-color-icon-3);
+}

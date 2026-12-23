@@ -1,0 +1,310 @@
+/* Orca v1.0 tokens, Spout's design-system foundations.
+   Source: Figma "Foundations - Product" (JntZFn2fMb7d014TB0zpkB) and the Orca usage
+   guides (colour, spacing, radius and grid 13 Nov 2026; type and opacity 17 Nov 2026).
+   Values are copied unchanged. One rename: the grid helper class is `.sm-grid`, not
+   `.grid`, because `.grid` collides with Tailwind's display utility.
+   Components reference the semantic layer only, never a primitive. */
+
+/* Layer 1: colour primitives (86). Never referenced from components. */
+:root {
+  --snow-100: #FFFFFF;
+  --neutral-10: #FCFCFC;
+  --neutral-20: #FAFAFA;
+  --neutral-30: #F8F8F8;
+  --neutral-40: #F6F6F6;
+  --neutral-50: #F0F0F2;
+  --neutral-60: #F0F0F0;
+  --neutral-70: #EEF0F4;
+  --neutral-80: #EDEDED;
+  --neutral-150: #D0D0D0;
+  --neutral-200: #C0C0C0;
+  --neutral-400: #8D8D8D;
+  --neutral-410: #888888;
+  --neutral-500: #6D6D6D;
+  --neutral-510: #686868;
+  --neutral-600: #494949;
+  --neutral-610: #454545;
+  --neutral-700: #3C3C3C;
+  --neutral-710: #353535;
+  --neutral-800: #2D2D2D;
+  --neutral-810: #282727;
+  --neutral-820: #262626;
+  --neutral-900: #232222;
+  --neutral-910: #222222;
+  --neutral-920: #212121;
+  --neutral-930: #1F1F1F;
+  --neutral-950: #1A1919;
+  --neutral-960: #181818;
+  --neutral-970: #151515;
+  --neutral-980: #100F0F;
+  --deep-50: #F3F7FF;
+  --deep-100: #E6EFFF;
+  --deep-200: #CDDFFF;
+  --deep-300: #ABC8FF;
+  --deep-400: #83ADFF;
+  --deep-500: #5A8DF8;
+  --deep-600: #3D6ED5;
+  --deep-700: #2853B3;
+  --deep-800: #163B8D;
+  --deep-900: #082567;
+  --deep-950: #011145;
+  --tide-50: #EEF4FF;
+  --tide-150: #D3E3FF;
+  --tide-200: #D6E2F7;
+  --tide-250: #D5EAFF;
+  --tide-300: #BACDEF;
+  --tide-500: #4683FF;
+  --tide-550: #537CCC;
+  --tide-600: #0057FF;
+  --tide-700: #4000FF;
+  --tide-950: #0F1B32;
+  --lagoon-300: #9FD5FF;
+  --lagoon-400: #7CC6F7;
+  --lagoon-500: #2A9AEB;
+  --lagoon-600: #32749F;
+  --grass-50: #EBFFF8;
+  --grass-100: #E5FFDD;
+  --grass-400: #74B71B;
+  --grass-450: #08B488;
+  --grass-500: #3BB14C;
+  --grass-600: #369739;
+  --grass-650: #008805;
+  --grass-950: #0F251D;
+  --rust-50: #FFF4F1;
+  --rust-100: #FFE9E4;
+  --rust-200: #FFD2C7;
+  --rust-300: #FFB19E;
+  --rust-350: #FF9B95;
+  --rust-400: #FF8787;
+  --rust-500: #FF5E3B;
+  --rust-650: #C0392B;
+  --rust-700: #A52300;
+  --rust-800: #7B1700;
+  --rust-900: #540C00;
+  --rust-950: #461D1E;
+  --dune-50: #FFF9DD;
+  --dune-100: #DDFF87;
+  --dune-200: #FFD799;
+  --dune-350: #F5B041;
+  --dune-400: #E7A519;
+  --dune-500: #BF8600;
+  --dune-550: #997E00;
+  --dune-700: #785300;
+  --dune-850: #46391D;
+  --dune-900: #3B2700;
+  --dune-950: #231500;
+}
+
+/* Layer 2: colour semantics (89). Components use only these. */
+:root {
+  --sm-color-surface-light-primary: var(--neutral-10);
+  --sm-color-surface-light-secondary: var(--snow-100);
+  --sm-color-surface-dark-primary: var(--neutral-980);
+  --sm-color-surface-dark-secondary: var(--neutral-950);
+  --sm-color-surface-dark-tertiary: var(--neutral-960);
+  --sm-color-bg-light-1: var(--snow-100);
+  --sm-color-bg-light-2: var(--neutral-20);
+  --sm-color-bg-light-3: var(--neutral-30);
+  --sm-color-bg-light-4: var(--neutral-40);
+  --sm-color-bg-light-5: var(--neutral-50);
+  --sm-color-bg-light-6: var(--neutral-60);
+  --sm-color-bg-light-7: var(--neutral-80);
+  --sm-color-bg-light-8: var(--dune-50);
+  --sm-color-bg-light-9: var(--rust-50);
+  --sm-color-bg-light-10: var(--grass-100);
+  --sm-color-bg-light-11: var(--tide-250);
+  --sm-color-bg-dark-1: var(--neutral-700);
+  --sm-color-bg-dark-2: var(--neutral-810);
+  --sm-color-bg-dark-3: var(--neutral-820);
+  --sm-color-bg-dark-4: var(--neutral-910);
+  --sm-color-bg-dark-5: var(--neutral-920);
+  --sm-color-bg-dark-6: var(--neutral-930);
+  --sm-color-bg-dark-7: var(--neutral-950);
+  --sm-color-bg-dark-8: var(--neutral-970);
+  --sm-color-bg-dark-9: var(--dune-850);
+  --sm-color-bg-dark-10: var(--grass-950);
+  --sm-color-bg-dark-11: var(--tide-950);
+  --sm-color-bg-dark-12: var(--rust-950);
+  --sm-color-text-light-primary: var(--snow-100);
+  --sm-color-text-light-secondary: var(--neutral-150);
+  --sm-color-text-dark-primary: var(--neutral-710);
+  --sm-color-text-dark-secondary: var(--neutral-200);
+  --sm-color-text-grey-1: var(--neutral-400);
+  --sm-color-text-grey-2: var(--neutral-410);
+  --sm-color-text-grey-3: var(--neutral-500);
+  --sm-color-text-grey-4: var(--neutral-610);
+  --sm-color-text-positive-1: var(--grass-500);
+  --sm-color-text-positive-2: var(--grass-450);
+  --sm-color-text-positive-3: var(--grass-650);
+  --sm-color-text-destructive-1: var(--rust-500);
+  --sm-color-text-destructive-2: var(--rust-650);
+  --sm-color-text-warning-1: var(--dune-400);
+  --sm-color-text-warning-2: var(--dune-700);
+  --sm-color-text-warning-3: var(--dune-200);
+  --sm-color-text-info-1: var(--lagoon-500);
+  --sm-color-text-info-2: var(--lagoon-400);
+  --sm-color-text-info-3: var(--lagoon-600);
+  --sm-color-text-disabled-1: var(--neutral-410);
+  --sm-color-text-disabled-2: var(--neutral-400);
+  --sm-color-text-disabled-3: var(--neutral-200);
+  --sm-color-text-placeholder: var(--neutral-400);
+  --sm-color-text-input-1: var(--snow-100);
+  --sm-color-text-input-2: var(--neutral-710);
+  --sm-color-cta-primary: var(--deep-900);
+  --sm-color-cta-primary-hover: var(--deep-950);
+  --sm-color-cta-secondary: var(--neutral-70);
+  --sm-color-cta-secondary-hover: var(--neutral-80);
+  --sm-color-cta-positive: var(--grass-500);
+  --sm-color-cta-positive-hover: var(--grass-600);
+  --sm-color-cta-negative: var(--rust-500);
+  --sm-color-cta-negative-hover: var(--rust-650);
+  --sm-color-cta-disabled-1: var(--neutral-710);
+  --sm-color-cta-disabled-2: var(--neutral-80);
+  --sm-color-icon-1: var(--snow-100);
+  --sm-color-icon-2: var(--neutral-150);
+  --sm-color-icon-3: var(--neutral-410);
+  --sm-color-icon-4: var(--neutral-710);
+  --sm-color-icon-5: var(--neutral-930);
+  --sm-color-icon-6: var(--dune-400);
+  --sm-color-icon-7: var(--rust-500);
+  --sm-color-icon-8: var(--grass-500);
+  --sm-color-icon-9: var(--grass-450);
+  --sm-color-icon-10: var(--grass-650);
+  --sm-color-icon-11: var(--lagoon-400);
+  --sm-color-icon-12: var(--lagoon-600);
+  --sm-color-icon-13: var(--dune-200);
+  --sm-color-icon-14: var(--dune-700);
+  --sm-color-icon-15: var(--rust-650);
+  --sm-color-border-light-1: var(--neutral-80);
+  --sm-color-border-dark-1: var(--neutral-900);
+  --sm-color-border-dark-2: var(--neutral-700);
+  --sm-color-border-dark-3: var(--deep-900);
+  --sm-color-border-light-primary: var(--snow-100);
+  --sm-color-border-light-secondary: var(--dune-400);
+  --sm-color-border-light-tertiary: var(--rust-500);
+  --sm-color-divider-light-1: var(--neutral-80);
+  --sm-color-divider-dark-1: var(--neutral-900);
+  --sm-color-divider-dark-2: var(--neutral-950);
+  --sm-color-divider-dark-3: var(--neutral-710);
+}
+
+/* Type primitives */
+:root {
+  --font-brand: "ES Rebond Grotesque", "Figtree", system-ui, sans-serif; /* name is a suggestion, kit gives none */
+  --font-ui: "Figtree", system-ui, sans-serif;
+  --size-8: 0.5rem; --size-10: 0.625rem; --size-12: 0.75rem; --size-14: 0.875rem;
+  --size-15: 0.9375rem; --size-16: 1rem; --size-18: 1.125rem; --size-20: 1.25rem;
+  --size-22: 1.375rem; --size-24: 1.5rem; --size-28: 1.75rem; --size-32: 2rem; --size-40: 2.5rem;
+  --weight-400: 400; --weight-500: 500; --weight-600: 600; --weight-700: 700;
+  --leading-10: 0.625rem; --leading-12: 0.75rem; --leading-14: 0.875rem; --leading-16: 1rem;
+  --leading-18: 1.125rem; --leading-20: 1.25rem; --leading-22: 1.375rem; --leading-24: 1.5rem;
+  --leading-28: 1.75rem; --leading-32: 2rem; --leading-38: 2.375rem; --leading-48: 3rem;
+  --tracking-0: 0; --tracking-40: 0.025rem; --tracking-60: 0.0375rem;
+  --tracking-80: 0.05rem; --tracking-100: 0.0625rem;
+}
+
+/* Type semantics (37). Apply exactly one class to every piece of text. */
+.sm-font-heading-brand-l { font-family: var(--font-brand); font-weight: var(--weight-600); font-size: var(--size-24); line-height: var(--leading-28); letter-spacing: var(--tracking-40); }
+.sm-font-heading-brand-s { font-family: var(--font-brand); font-weight: var(--weight-600); font-size: var(--size-20); line-height: var(--leading-28); letter-spacing: var(--tracking-40); }
+.sm-font-heading-ui-l { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-20); line-height: var(--leading-28); letter-spacing: var(--tracking-0); }
+.sm-font-heading-ui-m { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-18); line-height: var(--leading-24); letter-spacing: var(--tracking-0); }
+.sm-font-heading-ui-s { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-15); line-height: var(--leading-20); letter-spacing: var(--tracking-0); }
+.sm-font-subheading-l { font-family: var(--font-ui); font-weight: var(--weight-400); font-size: var(--size-18); line-height: var(--leading-24); letter-spacing: var(--tracking-0); }
+.sm-font-subheading-s { font-family: var(--font-ui); font-weight: var(--weight-400); font-size: var(--size-16); line-height: var(--leading-24); letter-spacing: var(--tracking-0); }
+.sm-font-body-l { font-family: var(--font-ui); font-weight: var(--weight-400); font-size: var(--size-16); line-height: var(--leading-24); letter-spacing: var(--tracking-0); }
+.sm-font-body-m { font-family: var(--font-ui); font-weight: var(--weight-400); font-size: var(--size-14); line-height: var(--leading-20); letter-spacing: var(--tracking-0); }
+.sm-font-body-s { font-family: var(--font-ui); font-weight: var(--weight-400); font-size: var(--size-12); line-height: var(--leading-16); letter-spacing: var(--tracking-0); }
+.sm-font-body-l-strong { font-family: var(--font-ui); font-weight: var(--weight-500); font-size: var(--size-16); line-height: var(--leading-24); letter-spacing: var(--tracking-0); }
+.sm-font-body-m-strong { font-family: var(--font-ui); font-weight: var(--weight-500); font-size: var(--size-14); line-height: var(--leading-20); letter-spacing: var(--tracking-0); }
+.sm-font-body-s-strong { font-family: var(--font-ui); font-weight: var(--weight-500); font-size: var(--size-12); line-height: var(--leading-16); letter-spacing: var(--tracking-0); }
+.sm-font-label-l { font-family: var(--font-ui); font-weight: var(--weight-400); font-size: var(--size-15); line-height: var(--leading-24); letter-spacing: var(--tracking-0); }
+.sm-font-label-m { font-family: var(--font-ui); font-weight: var(--weight-400); font-size: var(--size-14); line-height: var(--leading-20); letter-spacing: var(--tracking-0); }
+.sm-font-label-s { font-family: var(--font-ui); font-weight: var(--weight-400); font-size: var(--size-12); line-height: var(--leading-16); letter-spacing: var(--tracking-0); }
+.sm-font-label-l-strong { font-family: var(--font-ui); font-weight: var(--weight-500); font-size: var(--size-15); line-height: var(--leading-24); letter-spacing: var(--tracking-0); }
+.sm-font-label-m-strong { font-family: var(--font-ui); font-weight: var(--weight-500); font-size: var(--size-14); line-height: var(--leading-20); letter-spacing: var(--tracking-0); }
+.sm-font-label-s-strong { font-family: var(--font-ui); font-weight: var(--weight-500); font-size: var(--size-12); line-height: var(--leading-16); letter-spacing: var(--tracking-0); }
+.sm-font-value-xl { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-40); line-height: var(--leading-48); letter-spacing: var(--tracking-0); }
+.sm-font-value-l { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-32); line-height: var(--leading-38); letter-spacing: var(--tracking-0); }
+.sm-font-value-m { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-24); line-height: var(--leading-28); letter-spacing: var(--tracking-0); }
+.sm-font-value-s { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-18); line-height: var(--leading-24); letter-spacing: var(--tracking-0); }
+.sm-font-value-s-caps { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-18); line-height: var(--leading-24); letter-spacing: var(--tracking-60); text-transform: uppercase; }
+.sm-font-caption-m { font-family: var(--font-ui); font-weight: var(--weight-400); font-size: var(--size-12); line-height: var(--leading-16); letter-spacing: var(--tracking-0); }
+.sm-font-caption-s { font-family: var(--font-ui); font-weight: var(--weight-400); font-size: var(--size-10); line-height: var(--leading-12); letter-spacing: var(--tracking-40); }
+.sm-font-cta-l { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-16); line-height: var(--leading-24); letter-spacing: var(--tracking-0); }
+.sm-font-cta-m { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-14); line-height: var(--leading-20); letter-spacing: var(--tracking-0); }
+.sm-font-cta-s { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-12); line-height: var(--leading-16); letter-spacing: var(--tracking-0); }
+.sm-font-input-l { font-family: var(--font-ui); font-weight: var(--weight-400); font-size: var(--size-15); line-height: var(--leading-24); letter-spacing: var(--tracking-0); }
+.sm-font-input-s { font-family: var(--font-ui); font-weight: var(--weight-400); font-size: var(--size-14); line-height: var(--leading-20); letter-spacing: var(--tracking-0); }
+.sm-font-input-l-strong { font-family: var(--font-ui); font-weight: var(--weight-500); font-size: var(--size-15); line-height: var(--leading-24); letter-spacing: var(--tracking-0); }
+.sm-font-input-s-strong { font-family: var(--font-ui); font-weight: var(--weight-500); font-size: var(--size-14); line-height: var(--leading-20); letter-spacing: var(--tracking-0); }
+.sm-font-table-header { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-14); line-height: var(--leading-20); letter-spacing: var(--tracking-0); }
+.sm-font-table-cell { font-family: var(--font-ui); font-weight: var(--weight-500); font-size: var(--size-15); line-height: var(--leading-20); letter-spacing: var(--tracking-0); }
+.sm-font-table-cell-strong { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-15); line-height: var(--leading-20); letter-spacing: var(--tracking-0); }
+.sm-font-tag { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-14); line-height: var(--leading-20); letter-spacing: var(--tracking-0); }
+[class^="sm-font-value"], [class*=" sm-font-value"], .sm-font-table-cell, .sm-font-table-cell-strong { font-variant-numeric: tabular-nums; }
+
+/* Spacing (25), in rem. The number is a step, not px. */
+:root {
+  --space-1: 0.0625rem; /* 1px */
+  --space-2: 0.125rem; /* 2px */
+  --space-3: 0.25rem; /* 4px */
+  --space-4: 0.375rem; /* 6px */
+  --space-5: 0.5rem; /* 8px */
+  --space-6: 0.625rem; /* 10px */
+  --space-7: 0.75rem; /* 12px */
+  --space-8: 0.875rem; /* 14px */
+  --space-9: 1rem; /* 16px */
+  --space-10: 1.25rem; /* 20px */
+  --space-11: 1.5rem; /* 24px */
+  --space-12: 1.75rem; /* 28px */
+  --space-13: 2rem; /* 32px */
+  --space-14: 2.25rem; /* 36px */
+  --space-15: 2.5rem; /* 40px */
+  --space-16: 2.75rem; /* 44px */
+  --space-17: 3rem; /* 48px */
+  --space-18: 3.25rem; /* 52px */
+  --space-19: 3.5rem; /* 56px */
+  --space-20: 3.75rem; /* 60px */
+  --space-21: 4rem; /* 64px */
+  --space-22: 4.5rem; /* 72px */
+  --space-23: 5rem; /* 80px */
+  --space-24: 6rem; /* 96px */
+  --space-25: 8rem; /* 128px */
+}
+
+/* Radius (9), in px on purpose. The number is px. */
+:root {
+  --border-radius-2: 2px;
+  --border-radius-4: 4px;
+  --border-radius-6: 6px;
+  --border-radius-8: 8px;
+  --border-radius-10: 10px;
+  --border-radius-12: 12px;
+  --border-radius-16: 16px;
+  --border-radius-20: 20px;
+  --border-radius-50p: 50%;
+}
+
+/* Opacity (14). The number is a step, not a percent. */
+:root {
+  --opacity-1: 0.02;
+  --opacity-2: 0.04;
+  --opacity-3: 0.06;
+  --opacity-4: 0.08;
+  --opacity-5: 0.12;
+  --opacity-6: 0.16;
+  --opacity-7: 0.2;
+  --opacity-8: 0.25;
+  --opacity-9: 0.4;
+  --opacity-10: 0.5;
+  --opacity-11: 0.6;
+  --opacity-12: 0.7;
+  --opacity-13: 0.8;
+  --opacity-14: 0.9;
+}
+
+/* Grid: 6 / 8 / 12 columns. Breakpoints 768px and 1200px. */
+:root { --grid-columns: 6; --grid-gutter: var(--space-9); --grid-margin: var(--space-10); }
+@media (min-width: 768px) { :root { --grid-columns: 8; --grid-gutter: var(--space-11); --grid-margin: var(--space-15); } }
+@media (min-width: 1200px) { :root { --grid-columns: 12; --grid-gutter: var(--space-11); --grid-margin: var(--space-20); } }
+.sm-grid { display: grid; grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr)); column-gap: var(--grid-gutter); padding-inline: var(--grid-margin); }

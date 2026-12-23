@@ -1,0 +1,141 @@
+/* Select (components/ui/select.tsx, Figma Components 383:1975 and
+   383:2200), on Orca v1.0 tokens. The outline width and the dark row hover
+   come from the "Pending design" block in styles/theme.css. Text is
+   sm-font-input-l-strong. The chevron and check are the design's SVGs used
+   as masks, so their colour comes from an Orca icon token.
+
+   Figma: the field is 144 x 32px, radius 6, a 1.5px outline inside the
+   edge, content 8px in from each side; 6px between the logo and the label;
+   a 20px chevron pointing down, up while open. The menu sits 12px below the
+   field with the same fill and outline, 8px top and bottom and 6px side
+   padding, rows 36px tall and 10px apart, radius 4, a 16px check on the
+   chosen row. In Figma the menu pushes content down; here it opens over it,
+   as a dropdown should. */
+
+.select {
+  position: relative;
+  width: 100%;
+}
+
+.select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: var(--space-13);
+  padding: 0 var(--space-5);
+  border: none;
+  border-radius: var(--border-radius-6);
+  background-color: var(--sel-bg);
+  box-shadow: inset 0 0 0 var(--pending-stroke-input) var(--sel-line);
+  color: var(--sel-text);
+  text-align: left;
+  cursor: pointer;
+}
+.select-trigger:disabled { cursor: not-allowed; }
+.select-trigger:focus-visible {
+  outline: var(--space-2) solid var(--buy-focus-ring);
+  outline-offset: var(--space-2);
+}
+
+.select-value {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-4);
+}
+.select-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The 18px logo slot. */
+.select-logo {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: var(--pending-icon-l);
+  height: var(--pending-icon-l);
+  overflow: hidden;
+  border-radius: var(--border-radius-4);
+}
+.select-logo > * { width: 100%; height: 100%; }
+
+.select-chevron {
+  flex-shrink: 0;
+  width: var(--pending-icon-xl);
+  height: var(--pending-icon-xl);
+  background-color: var(--sel-icon);
+  mask: url("/icons/select/chevron.svg") center / contain no-repeat;
+  /* The design's chevron points left; turned to point down, up while open. */
+  rotate: -90deg;
+}
+.select[data-open] .select-chevron { rotate: 90deg; }
+
+.select-menu {
+  position: absolute;
+  top: calc(100% + var(--space-7));
+  left: 0;
+  z-index: 10;
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-5) var(--space-4);
+  border-radius: var(--border-radius-6);
+  background-color: var(--sel-bg);
+  box-shadow: inset 0 0 0 var(--pending-stroke-input) var(--sel-line);
+}
+
+.select-option {
+  display: flex;
+  height: var(--space-14);
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-4);
+  border-radius: var(--border-radius-4);
+  color: var(--sel-text);
+  cursor: pointer;
+}
+.select-option[data-active] { background-color: var(--sel-hover); }
+.select-option[aria-disabled] { color: var(--sel-text-disabled); cursor: not-allowed; }
+
+.select-check {
+  flex-shrink: 0;
+  width: var(--pending-icon-m);
+  height: var(--pending-icon-m);
+  background-color: var(--sel-icon);
+  mask: url("/icons/select/check.svg") center / contain no-repeat;
+}
+
+/* Modes. */
+.select[data-mode='light'] {
+  --sel-bg: var(--sm-color-bg-light-1);
+  /* Figma's Border / Light 4 is Orca's border.light.1. */
+  --sel-line: var(--sm-color-border-light-1);
+  --sel-text: var(--sm-color-text-dark-primary);
+  --sel-text-disabled: var(--sm-color-text-disabled-3);
+  --sel-icon: var(--sm-color-icon-4);
+  --sel-hover: var(--sm-color-bg-light-4);
+}
+.select[data-mode='dark'] {
+  --sel-bg: var(--sm-color-bg-dark-1);
+  --sel-line: var(--sm-color-border-dark-1);
+  --sel-text: var(--sm-color-text-light-primary);
+  --sel-text-disabled: var(--sm-color-text-disabled-1);
+  --sel-icon: var(--sm-color-icon-1);
+  --sel-hover: var(--pending-color-menu-hover-dark);
+}
+
+/* Disabled field. */
+.select[data-mode='light'] .select-trigger:disabled {
+  --sel-text: var(--sm-color-text-disabled-3);
+  --sel-icon: var(--sm-color-icon-3);
+}
+.select[data-mode='dark'] .select-trigger:disabled {
+  --sel-line: var(--sm-color-border-dark-2);
+  --sel-text: var(--sm-color-text-disabled-1);
+  --sel-icon: var(--sm-color-icon-3);
+}

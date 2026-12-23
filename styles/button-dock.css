@@ -1,0 +1,37 @@
+/* Button dock (components/ui/button-dock.tsx, Figma Components 225:6346), on
+   Orca v1.0 tokens. The only value Orca lacks is the 2px top stroke, which
+   comes from the "Pending design" block in styles/theme.css.
+
+   Figma: 402px frame, 24px side and vertical padding, 20px between the two
+   buttons, a 2px divider stroke inside the top edge. With the buttons at
+   48 / 40 / 28px that makes the dock 96 / 88 / 76px tall. */
+
+.btn-dock {
+  display: flex;
+  gap: var(--space-10);
+  padding: var(--space-11);
+  /* Clear the home indicator when the dock sits at the bottom of a phone. */
+  padding-bottom: calc(var(--space-11) + env(safe-area-inset-bottom, 0px));
+  background-color: var(--dock-bg);
+  /* Drawn inside the box, like Figma's inside stroke, so it adds no height. */
+  box-shadow: inset 0 var(--pending-stroke-divider) 0 var(--dock-line);
+}
+
+/* Figma's Light and Dark docks, set per dock whatever the app theme.
+   Disabled buttons follow the dock too (cta.disabled.2 on light, .1 on dark). */
+.btn-dock[data-mode='light'] {
+  --dock-bg: var(--sm-color-surface-light-primary);
+  --dock-line: var(--sm-color-divider-light-1);
+  --cta-disabled-bg: var(--sm-color-cta-disabled-2);
+}
+.btn-dock[data-mode='dark'] {
+  --dock-bg: var(--sm-color-surface-dark-primary);
+  --dock-line: var(--sm-color-divider-dark-1);
+  --cta-disabled-bg: var(--sm-color-cta-disabled-1);
+}
+
+/* Both buttons share the width equally in the double layout. */
+.btn-dock > .cta-btn {
+  flex: 1 1 0;
+  min-width: 0;
+}

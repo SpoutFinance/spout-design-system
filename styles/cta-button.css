@@ -1,77 +1,74 @@
-/* CTA button (components/ui/cta-button.tsx, Figma 177:1859). Pill, Figtree
-   600, 8px gap. Sizes: lg 12px pad 16/24 (48 tall), md 16x10 pad 14/20 (40),
-   sm 16x6 pad 12/16 (28). Loading shows the hover fill with a spinner. */
-:root {
-  --cta-brand: #082567;
-  --cta-brand-hover: #041d56;
-  --cta-buy: #3bb14c;
-  --cta-buy-hover: #369739;
-  --cta-sell: #ff5e3b;
-  --cta-sell-hover: #c0392b;
-  --cta-secondary: #eef0f4;
-  --cta-secondary-hover: #ededed;
-  --cta-secondary-text: #353535;
-  --cta-disabled-text: #888888;
-}
+/* CTA button (components/ui/cta-button.tsx, Figma Components 177:1859), built
+   on Orca v1.0 tokens (styles/orca/tokens.css). No raw values except where
+   Orca has no token yet: those come from the "Pending design" block in
+   styles/theme.css.
+
+   Type comes from the Orca class set on the element (sm-font-cta-l/m/s).
+   Sizes: lg 48 tall, pad 12; md 40, pad 10/16; sm 28, pad 6/16. */
+
 .cta-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--space-5);
   border: none;
-  border-radius: 50px;
-  font-family: var(--font-sans), sans-serif;
-  font-weight: 600;
-  letter-spacing: 0;
+  border-radius: var(--pending-radius-pill);
   white-space: nowrap;
-  color: #ffffff;
+  color: var(--sm-color-text-light-primary);
   cursor: pointer;
-  transition: background-color 140ms ease;
+  transition: background-color var(--pending-motion-fast) ease;
 }
 .cta-btn:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px var(--buy-focus-ring);
+  box-shadow: 0 0 0 var(--space-2) var(--buy-focus-ring);
 }
-.cta-btn-lg { min-height: 48px; padding: 12px; font-size: 16px; line-height: 24px; }
-.cta-btn-md { min-height: 40px; padding: 10px 16px; font-size: 14px; line-height: 20px; }
-.cta-btn-sm { min-height: 28px; padding: 6px 16px; font-size: 12px; line-height: 16px; }
-.cta-btn-lg .cta-btn-icon { width: 18px; height: 18px; }
-.cta-btn-md .cta-btn-icon { width: 16px; height: 16px; }
-.cta-btn-sm .cta-btn-icon { width: 14px; height: 14px; }
+
+.cta-btn-lg { min-height: var(--space-17); padding: var(--space-7); }
+.cta-btn-md { min-height: var(--space-15); padding: var(--space-6) var(--space-9); }
+.cta-btn-sm { min-height: var(--space-12); padding: var(--space-4) var(--space-9); }
+.cta-btn-lg .cta-btn-icon { width: var(--pending-icon-l); height: var(--pending-icon-l); }
+.cta-btn-md .cta-btn-icon { width: var(--pending-icon-m); height: var(--pending-icon-m); }
+.cta-btn-sm .cta-btn-icon { width: var(--pending-icon-s); height: var(--pending-icon-s); }
 .cta-btn-icon { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; }
 .cta-btn-icon > svg,
 .cta-btn-icon > img { width: 100%; height: 100%; }
 
-.cta-btn-brand { background-color: var(--cta-brand); }
+/* Fills: Orca cta tokens, the same in both themes. */
+.cta-btn-brand { background-color: var(--sm-color-cta-primary); }
 .cta-btn-brand:hover:not(:disabled),
-.cta-btn-brand.cta-btn-loading { background-color: var(--cta-brand-hover); }
-.cta-btn-buy { background-color: var(--cta-buy); }
+.cta-btn-brand.cta-btn-loading { background-color: var(--sm-color-cta-primary-hover); }
+.cta-btn-buy { background-color: var(--sm-color-cta-positive); }
 .cta-btn-buy:hover:not(:disabled),
-.cta-btn-buy.cta-btn-loading { background-color: var(--cta-buy-hover); }
-.cta-btn-sell { background-color: var(--cta-sell); }
+.cta-btn-buy.cta-btn-loading { background-color: var(--sm-color-cta-positive-hover); }
+.cta-btn-sell { background-color: var(--sm-color-cta-negative); }
 .cta-btn-sell:hover:not(:disabled),
-.cta-btn-sell.cta-btn-loading { background-color: var(--cta-sell-hover); }
-.cta-btn-secondary { background-color: var(--cta-secondary); color: var(--cta-secondary-text); }
-.cta-btn-secondary:hover:not(:disabled) { background-color: var(--cta-secondary-hover); }
+.cta-btn-sell.cta-btn-loading { background-color: var(--sm-color-cta-negative-hover); }
+.cta-btn-secondary {
+  background-color: var(--sm-color-cta-secondary);
+  color: var(--sm-color-text-dark-primary);
+}
+.cta-btn-secondary:hover:not(:disabled) { background-color: var(--sm-color-cta-secondary-hover); }
 
-/* Disabled (not loading): theme grey fill, #888 label and icons. */
+/* Disabled (not loading): cta.disabled.1 on dark, cta.disabled.2 on light
+   (picked in theme.css), with the disabled text colour. */
 .cta-btn:disabled:not(.cta-btn-loading) {
   background-color: var(--cta-disabled-bg);
-  color: var(--cta-disabled-text);
+  color: var(--sm-color-text-disabled-1);
   cursor: not-allowed;
 }
-.cta-btn:disabled:not(.cta-btn-loading) .cta-btn-icon { opacity: 0.6; }
-.cta-btn { position: relative; }
-.cta-btn-content { display: inline-flex; align-items: center; gap: 8px; }
+.cta-btn:disabled:not(.cta-btn-loading) .cta-btn-icon { opacity: var(--opacity-11); }
+
+.cta-btn-content { display: inline-flex; align-items: center; gap: var(--space-5); }
 .cta-btn-loading { cursor: progress; }
 .cta-btn-spinner {
   /* Centred over the hidden label; transform stays free for the spin. */
   position: absolute;
   inset: 0;
   margin: auto;
-  animation: cta-btn-spin 800ms linear infinite;
+  animation: cta-btn-spin var(--pending-motion-spin) linear infinite;
 }
 @keyframes cta-btn-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .cta-btn-spinner { animation-duration: 2400ms; }
+  .cta-btn-spinner { animation-duration: calc(var(--pending-motion-spin) * 3); }
 }

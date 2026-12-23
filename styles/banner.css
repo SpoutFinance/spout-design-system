@@ -1,0 +1,59 @@
+/* Banner (components/ui/banner.tsx, Figma Components 344:620). Orca tokens
+   for spacing, text and icon colour and the divider colours; the gradients,
+   the divider width, the 14px icon size and the type style (Figma uses its
+   "UI Pill / Small" style) come from the "Pending design" block in
+   styles/theme.css.
+
+   Figma: 1440px frames, 38px tall; 12px top and bottom, 128px at the sides;
+   text centred; the close button 14px, 24px from the right edge; a 1.5px
+   divider inside the bottom edge. */
+
+.banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-7) var(--space-25);
+  background-image: var(--banner-fill);
+  /* Inside the box, like Figma's stroke, so the banner stays 38px tall. */
+  box-shadow: inset 0 calc(var(--pending-stroke-banner) * -1) 0
+    var(--banner-line);
+}
+
+.banner-text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+  color: var(--sm-color-text-light-primary);
+}
+
+.banner-close {
+  position: absolute;
+  top: 50%;
+  right: var(--space-11);
+  translate: 0 -50%;
+  width: var(--pending-icon-s);
+  height: var(--pending-icon-s);
+  padding: 0;
+  border: none;
+  background-color: var(--sm-color-icon-2);
+  /* The design's 9.48px cross, centred in the 14px box. */
+  mask: url("/icons/banner/close.svg") center / 67.708% no-repeat;
+  cursor: pointer;
+}
+.banner-close:focus-visible {
+  outline: var(--space-2) solid var(--buy-focus-ring);
+  outline-offset: var(--space-2);
+}
+
+/* Mode: the divider. */
+.banner[data-mode='light'] { --banner-line: var(--sm-color-divider-light-1); }
+.banner[data-mode='dark'] { --banner-line: var(--sm-color-divider-dark-1); }
+
+/* Type: the fill. */
+.banner[data-type='default'] { --banner-fill: var(--pending-gradient-banner-default); }
+.banner[data-type='caution'] { --banner-fill: var(--pending-gradient-banner-caution); }
+.banner[data-type='positive'] { --banner-fill: var(--pending-gradient-banner-positive); }
+.banner[data-type='special'] { --banner-fill: var(--pending-gradient-banner-special); }
+.banner[data-type='informative'] { --banner-fill: var(--pending-gradient-banner-informative); }

@@ -1,0 +1,82 @@
+/* Badge (components/ui/badge.tsx, Figma Components 241:10384), on Orca v1.0
+   tokens. Type comes from the sm-font-tag class (Figtree 600, 14 / 20).
+
+   Figma: 28px tall, padding 4 / 28, 10px between icon and label, pill
+   corners, 16px icon. Pill corners and the icon size have no Orca token yet,
+   so they come from the "Pending design" block in styles/theme.css.
+
+   The icon is the design's SVG used as a mask, so its colour comes from an
+   Orca icon token like the text, rather than being baked into the file. */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  padding: var(--space-3) var(--space-12);
+  border-radius: var(--pending-radius-pill);
+  white-space: nowrap;
+  background-color: var(--badge-bg);
+  color: var(--badge-text);
+}
+
+.badge-icon {
+  flex-shrink: 0;
+  width: var(--pending-icon-m);
+  height: var(--pending-icon-m);
+  background-color: var(--badge-icon);
+  mask: url("/icons/badge/badge-icon.svg") center / contain no-repeat;
+}
+
+/* Fill, text and icon per type and mode, as in Figma. */
+.badge[data-type='positive'][data-mode='light'] {
+  --badge-bg: var(--sm-color-bg-light-10);
+  --badge-text: var(--sm-color-text-positive-3);
+  --badge-icon: var(--sm-color-icon-10);
+}
+.badge[data-type='positive'][data-mode='dark'] {
+  --badge-bg: var(--sm-color-bg-dark-10);
+  --badge-text: var(--sm-color-text-positive-2);
+  --badge-icon: var(--sm-color-icon-9);
+}
+.badge[data-type='caution'][data-mode='light'] {
+  --badge-bg: var(--sm-color-bg-light-8);
+  --badge-text: var(--sm-color-text-warning-2);
+  --badge-icon: var(--sm-color-icon-14);
+}
+.badge[data-type='caution'][data-mode='dark'] {
+  --badge-bg: var(--sm-color-bg-dark-9);
+  --badge-text: var(--sm-color-text-warning-3);
+  /* Figma uses icon.6 (#E7A519) here, not the text's dune.200. */
+  --badge-icon: var(--sm-color-icon-6);
+}
+.badge[data-type='informative'][data-mode='light'] {
+  --badge-bg: var(--sm-color-bg-light-11);
+  --badge-text: var(--sm-color-text-info-3);
+  --badge-icon: var(--sm-color-icon-12);
+}
+.badge[data-type='informative'][data-mode='dark'] {
+  --badge-bg: var(--sm-color-bg-dark-11);
+  --badge-text: var(--sm-color-text-info-2);
+  --badge-icon: var(--sm-color-icon-11);
+}
+.badge[data-type='negative'][data-mode='light'] {
+  --badge-bg: var(--sm-color-bg-light-9);
+  --badge-text: var(--sm-color-text-destructive-2);
+  --badge-icon: var(--sm-color-icon-15);
+}
+.badge[data-type='negative'][data-mode='dark'] {
+  --badge-bg: var(--sm-color-bg-dark-12);
+  --badge-text: var(--sm-color-text-destructive-1);
+  --badge-icon: var(--sm-color-icon-7);
+}
+.badge[data-type='neutral'][data-mode='light'] {
+  --badge-bg: var(--sm-color-bg-light-7);
+  --badge-text: var(--sm-color-text-dark-primary);
+  --badge-icon: var(--sm-color-icon-4);
+}
+.badge[data-type='neutral'][data-mode='dark'] {
+  --badge-bg: var(--sm-color-bg-dark-3);
+  --badge-text: var(--sm-color-text-light-secondary);
+  --badge-icon: var(--sm-color-icon-2);
+}

@@ -23,8 +23,8 @@ export default function RootLayout({
   return (
     // next-themes stamps the theme class on <html> before React hydrates, so
     // the server markup and the first client render differ on this element.
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${figtree.variable} antialiased`}>
+    <html lang="en" className={figtree.variable} suppressHydrationWarning>
+      <body className="antialiased">
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

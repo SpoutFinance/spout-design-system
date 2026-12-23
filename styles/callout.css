@@ -1,0 +1,60 @@
+/* Callout (components/ui/callout.tsx, Figma Components 305:13405), on Orca
+   v1.0 tokens only. Type comes from the class set on the element
+   (sm-font-label-m-strong / sm-font-label-s-strong).
+
+   Figma: radius 8; Medium padding 12 all round, Small 10 top and bottom and
+   20 at the sides; text centred. With two lines of text that makes the
+   310px frames 64 / 52px tall. */
+
+.callout {
+  border-radius: var(--border-radius-8);
+  text-align: center;
+  background-color: var(--callout-bg);
+  color: var(--callout-text);
+}
+.callout-md { padding: var(--space-7); }
+.callout-sm { padding: var(--space-6) var(--space-10); }
+
+/* Fill and text per type and mode, as in Figma. */
+.callout[data-type='success'][data-mode='light'] {
+  --callout-bg: var(--sm-color-bg-light-10);
+  --callout-text: var(--sm-color-text-positive-3);
+}
+.callout[data-type='success'][data-mode='dark'] {
+  --callout-bg: var(--sm-color-bg-dark-10);
+  --callout-text: var(--sm-color-text-positive-2);
+}
+.callout[data-type='warning'][data-mode='light'] {
+  --callout-bg: var(--sm-color-bg-light-8);
+  --callout-text: var(--sm-color-text-warning-2);
+}
+.callout[data-type='warning'][data-mode='dark'] {
+  --callout-bg: var(--sm-color-bg-dark-9);
+  --callout-text: var(--sm-color-text-warning-3);
+}
+.callout[data-type='error'][data-mode='light'] {
+  --callout-bg: var(--sm-color-bg-light-9);
+  --callout-text: var(--sm-color-text-destructive-2);
+}
+.callout[data-type='error'][data-mode='dark'] {
+  --callout-bg: var(--sm-color-bg-dark-12);
+  --callout-text: var(--sm-color-text-destructive-1);
+}
+.callout[data-type='informative'][data-mode='light'] {
+  --callout-bg: var(--sm-color-bg-light-11);
+  --callout-text: var(--sm-color-text-info-3);
+}
+.callout[data-type='informative'][data-mode='dark'] {
+  --callout-bg: var(--sm-color-bg-dark-11);
+  --callout-text: var(--sm-color-text-info-2);
+}
+.callout[data-type='neutral'][data-mode='light'] {
+  --callout-bg: var(--sm-color-bg-light-5);
+  /* Figma binds Text / Grey 1, which it shows as #888888; Orca's
+     text.grey.1 is #8D8D8D. About 3:1 on this fill: flagged to design. */
+  --callout-text: var(--sm-color-text-grey-1);
+}
+.callout[data-type='neutral'][data-mode='dark'] {
+  --callout-bg: var(--sm-color-bg-dark-1);
+  --callout-text: var(--sm-color-text-light-secondary);
+}
