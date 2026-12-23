@@ -12,11 +12,12 @@ You need read access to this repository and Node 20.9 or later. Set it up once:
 
 Keep the folder: the components are copied from it.
 
-**With Claude Code:** start a new session in your own project and ask, for example "use the Orca CTA here" or "add the filter and sort". Claude asks which version you want, then copies the component in with its styles and icons.
+**With Claude Code:** start a new session in your own project and ask, for example "use the Orca CTA here" or "add the filter and sort". Claude asks for each setting the component has in the workbench's Controls (say "use the defaults" to skip that), then copies the component in with its styles and icons.
 
 **Without Claude Code:** run the same tool from the design system folder:
 
     node skills/orca-components/scripts/orca.mjs list
+    node skills/orca-components/scripts/orca.mjs settings select
     node skills/orca-components/scripts/orca.mjs options select
     node skills/orca-components/scripts/orca.mjs add select --to ../your-project
 

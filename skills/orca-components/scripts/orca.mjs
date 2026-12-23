@@ -6,6 +6,7 @@
 //   orca.mjs where                         the design system folder in use
 //   orca.mjs sync                          get the latest components
 //   orca.mjs list                          components in the design system
+//   orca.mjs settings <name>               every setting in its workbench Controls
 //   orca.mjs options <name>                a component's notes, options, props
 //   orca.mjs add <name...> --to <project>  copy components (and what they need)
 //   orca.mjs status --to <project>         which copies are out of date
@@ -258,6 +259,43 @@ function check(p, wanted) {
   return out;
 }
 
+// ── Workbench settings ──────────────────────────────────────────────────────
+
+/** Workbench ids that differ from the component's file name. */
+const STORY_ID = { 'cta-button': 'button' };
+
+/** The Controls of a component's Playground, as written in the workbench:
+    defaults, settings, and how each setting becomes code. */
+function settings(name) {
+  source(name); // Stops here if there is no such component.
+  const src = read(path.join(DS, 'app/stories.tsx'));
+  // Top-level declarations, by name.
+  const decls = new Map();
+  const start =
+    /^(?:export )?(?:const|function|type|interface) (\w+)[\s\S]*?(?=^(?:export |const |function |type |interface |\/\*\*|\/\/ )|$(?![\s\S]))/gm;
+  for (const m of src.matchAll(start)) decls.set(m[1], m[0].trim());
+
+  const id = STORY_ID[name] ?? name;
+  const entry = src.split(/^ {4}id: '/m).find((s) => s.startsWith(`${id}'`));
+  const board = decls.get(entry?.match(/^ {4}playground: (\w+)/m)?.[1]);
+  if (!board) die(`${name} has no Playground in the workbench; use options`);
+
+  // The Playground's own parts, without the ones that only draw the preview.
+  const parts = board
+    .split(/^(?= {2}\w+[:(])/m)
+    .filter((s) => /^ {2}(defaults|fields|code|hint)\b/.test(s));
+  const used = new Set();
+  const follow = (text) => {
+    for (const [word] of text.matchAll(/\b[A-Za-z_]\w+\b/g))
+      if (decls.has(word) && !used.has(word) && !/^(Args|Field)$/.test(word)) {
+        used.add(word);
+        follow(decls.get(word));
+      }
+  };
+  follow(parts.join(''));
+  return `${parts.join('').trimEnd()}\n\n${[...used].map((n) => decls.get(n)).join('\n\n')}`;
+}
+
 // ── Setup ───────────────────────────────────────────────────────────────────
 
 /** Links this skill into the person's Claude Code skills. */
@@ -325,6 +363,9 @@ else if (cmd === 'list') {
         .split(/\n\s*\n/)[0]
         .replace(/\s+/g, ' ')}`,
     );
+} else if (cmd === 'settings') {
+  if (!picked.length) die('which component?');
+  for (const n of picked) console.log(`# ${n}\n\n${settings(n)}\n`);
 } else if (cmd === 'options') {
   if (!picked.length) die('which component?');
   for (const n of picked) {
@@ -384,6 +425,6 @@ else if (cmd === 'list') {
   report(p, wanted, write(p, wanted, force));
 } else {
   die(
-    'use: install | where | sync | list | options <name> | add <name...> --to <project> | status --to <project> | update [name...] --to <project> [--force]',
+    'use: install | where | sync | list | settings <name> | options <name> | add <name...> --to <project> | status --to <project> | update [name...] --to <project> [--force]',
   );
 }
