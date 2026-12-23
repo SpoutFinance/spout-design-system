@@ -4,16 +4,20 @@
 @import "../styles/cta-button.css";
 @import "../styles/button-dock.css";
 @import "../styles/badge.css";
-@import "../styles/ui-pill.css";
+@import "../styles/nav-pill.css";
+@import "../styles/pill-tabs.css";
 @import "../styles/callout.css";
 @import "../styles/toast.css";
 @import "../styles/banner.css";
 @import "../styles/search-bar.css";
 @import "../styles/radio-button.css";
 @import "../styles/checkbox.css";
+@import "../styles/switch.css";
 @import "../styles/input-field.css";
 @import "../styles/select.css";
+@import "../styles/filter-pill.css";
 @import "../styles/dropdown.css";
+@import "../styles/modal.css";
 @import "../styles/workbench.css";
 
 html,

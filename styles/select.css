@@ -1,21 +1,27 @@
 /* Select (components/ui/select.tsx, Figma Components 383:1975 and
-   383:2200), on Orca v1.0 tokens. The outline width and the dark row hover
-   come from the "Pending design" block in styles/theme.css. Text is
-   sm-font-input-l-strong. The chevron and check are the design's SVGs used
-   as masks, so their colour comes from an Orca icon token.
+   383:2200), on Orca v1.0 tokens. The look, sizes and motion follow
+   spout-client-web's Trade panel field and its compact menu rather than
+   Figma. What Orca lacks (outline widths, shadow, motion, icon sizes, two
+   colours) comes from the "Pending design" block in styles/theme.css. The
+   chevron and check are SVGs used as masks, so their colour comes from an
+   Orca icon token.
 
-   Figma: the field is 144 x 32px, radius 6, a 1.5px outline inside the
-   edge, content 8px in from each side; 6px between the logo and the label;
-   a 20px chevron pointing down, up while open. The menu sits 12px below the
-   field with the same fill and outline, 8px top and bottom and 6px side
-   padding, rows 36px tall and 10px apart, radius 4, a 16px check on the
-   chosen row. In Figma the menu pushes content down; here it opens over it,
-   as a dropdown should. */
+   The field is 150 x 32px, or as wide as its container with fullWidth,
+   radius 6, with a 1px outline that stays the same
+   while open; the chevron turns over. The menu opens 6px below, lined up
+   with the field's right edge and at least as wide: radius 10, 6px inset,
+   38px rows of 14px text, radius 6, and a 14px check on the chosen row.
+
+   With icons (Figma SF-Internal-Dashboard 4491:8454): an 18px square tile,
+   radius 4, sits before the label, with room for a 14px icon. It is grey,
+   not Figma's white. All else is the same as without. */
 
 .select {
   position: relative;
-  width: 100%;
+  width: var(--pending-field-w);
+  max-width: 100%;
 }
+.select-full { width: 100%; }
 
 .select-trigger {
   display: flex;
@@ -23,11 +29,11 @@
   justify-content: space-between;
   width: 100%;
   height: var(--space-13);
-  padding: 0 var(--space-5);
+  padding: 0 var(--space-6);
   border: none;
   border-radius: var(--border-radius-6);
   background-color: var(--sel-bg);
-  box-shadow: inset 0 0 0 var(--pending-stroke-input) var(--sel-line);
+  box-shadow: inset 0 0 0 var(--pending-stroke-menu) var(--sel-line);
   color: var(--sel-text);
   text-align: left;
   cursor: pointer;
@@ -50,62 +56,81 @@
   text-overflow: ellipsis;
 }
 
-/* The 18px logo slot. */
-.select-logo {
+/* The 18px square tile, with its icon 2px in. */
+.select-tile {
+  box-sizing: border-box;
+  padding: var(--space-2);
   display: inline-flex;
   flex-shrink: 0;
   width: var(--pending-icon-l);
   height: var(--pending-icon-l);
   overflow: hidden;
   border-radius: var(--border-radius-4);
+  background-color: var(--sel-tile);
 }
-.select-logo > * { width: 100%; height: 100%; }
+.select-tile > * { width: 100%; height: 100%; object-fit: contain; }
 
 .select-chevron {
   flex-shrink: 0;
-  width: var(--pending-icon-xl);
-  height: var(--pending-icon-xl);
+  width: var(--pending-icon-xs);
+  height: var(--pending-icon-xs);
   background-color: var(--sel-icon);
   mask: url("/icons/select/chevron.svg") center / contain no-repeat;
-  /* The design's chevron points left; turned to point down, up while open. */
-  rotate: -90deg;
+  transition: rotate var(--pending-motion-chevron) ease;
 }
-.select[data-open] .select-chevron { rotate: 90deg; }
+.select[data-open] .select-chevron { rotate: 180deg; }
 
 .select-menu {
   position: absolute;
-  top: calc(100% + var(--space-7));
-  left: 0;
+  top: calc(100% + var(--space-4));
+  right: 0;
   z-index: 10;
   display: flex;
-  width: 100%;
+  min-width: 100%;
+  /* Twelve rows; longer menus and short windows scroll. */
+  max-height: min(var(--pending-menu-max), 70dvh);
+  overflow-y: auto;
   box-sizing: border-box;
   flex-direction: column;
-  gap: var(--space-6);
-  padding: var(--space-5) var(--space-4);
-  border-radius: var(--border-radius-6);
-  background-color: var(--sel-bg);
-  box-shadow: inset 0 0 0 var(--pending-stroke-input) var(--sel-line);
+  padding: var(--space-4);
+  border-radius: var(--border-radius-10);
+  background-color: var(--sel-menu-bg);
+  outline: var(--pending-stroke-menu) solid var(--sel-menu-line);
+  box-shadow: var(--sel-menu-shadow);
+  transform-origin: top right;
+  animation: select-menu-in var(--pending-motion-menu-in) ease-out;
+}
+@keyframes select-menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .select-menu { animation: none; }
+  .select-chevron { transition: none; }
 }
 
 .select-option {
   display: flex;
-  height: var(--space-14);
+  flex-shrink: 0;
+  height: var(--pending-menu-row);
   box-sizing: border-box;
   align-items: center;
   justify-content: space-between;
-  padding: 0 var(--space-4);
-  border-radius: var(--border-radius-4);
+  gap: var(--space-5);
+  padding: 0 var(--space-6);
+  border-radius: var(--border-radius-6);
   color: var(--sel-text);
   cursor: pointer;
+  transition: background-color var(--pending-motion-fast) ease;
 }
 .select-option[data-active] { background-color: var(--sel-hover); }
+.select-option:active:not([aria-disabled]) { background-color: var(--sel-press); }
 .select-option[aria-disabled] { color: var(--sel-text-disabled); cursor: not-allowed; }
 
 .select-check {
   flex-shrink: 0;
-  width: var(--pending-icon-m);
-  height: var(--pending-icon-m);
+  width: var(--pending-icon-s);
+  height: var(--pending-icon-s);
   background-color: var(--sel-icon);
   mask: url("/icons/select/check.svg") center / contain no-repeat;
 }
@@ -118,15 +143,25 @@
   --sel-text: var(--sm-color-text-dark-primary);
   --sel-text-disabled: var(--sm-color-text-disabled-3);
   --sel-icon: var(--sm-color-icon-4);
+  --sel-tile: var(--sm-color-icon-2);
   --sel-hover: var(--sm-color-bg-light-4);
+  --sel-press: var(--sm-color-bg-light-7);
+  --sel-menu-bg: var(--sm-color-bg-light-1);
+  --sel-menu-line: var(--sm-color-border-light-1);
+  --sel-menu-shadow: var(--pending-shadow-menu-light);
 }
 .select[data-mode='dark'] {
   --sel-bg: var(--sm-color-bg-dark-1);
-  --sel-line: var(--sm-color-border-dark-1);
+  --sel-line: var(--pending-color-input-line-dark);
   --sel-text: var(--sm-color-text-light-primary);
   --sel-text-disabled: var(--sm-color-text-disabled-1);
   --sel-icon: var(--sm-color-icon-1);
-  --sel-hover: var(--pending-color-menu-hover-dark);
+  --sel-tile: var(--sm-color-icon-3);
+  --sel-hover: var(--sm-color-bg-dark-2);
+  --sel-press: var(--pending-color-menu-press-dark);
+  --sel-menu-bg: var(--sm-color-bg-dark-6);
+  --sel-menu-line: var(--pending-color-border-dark-5);
+  --sel-menu-shadow: var(--pending-shadow-menu-dark);
 }
 
 /* Disabled field. */

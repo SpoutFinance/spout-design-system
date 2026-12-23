@@ -156,8 +156,10 @@
 
 .dev-canvas {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  /* safe: a preview taller or wider than the canvas starts at the edge, so
+     none of it is out of reach. */
+  align-items: safe center;
+  justify-content: safe center;
   margin: 0 24px;
   padding: 32px;
   border: 1px solid var(--buy-border-2);

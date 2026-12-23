@@ -9,7 +9,8 @@
     "build": "next build",
     "start": "next start --port 3100",
     "lint": "biome lint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "skill:install": "node skills/orca-components/scripts/orca.mjs install"
   },
   "dependencies": {
     "clsx": "^2.1.1",

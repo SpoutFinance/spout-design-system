@@ -34,10 +34,11 @@
 .cta-btn-icon > svg,
 .cta-btn-icon > img { width: 100%; height: 100%; }
 
-/* Fills: Orca cta tokens, the same in both themes. */
+/* Fills: Orca cta tokens, the same in both themes. The primary hover is a
+   lighter navy than Orca's, from the "Pending design" block. */
 .cta-btn-brand { background-color: var(--sm-color-cta-primary); }
 .cta-btn-brand:hover:not(:disabled),
-.cta-btn-brand.cta-btn-loading { background-color: var(--sm-color-cta-primary-hover); }
+.cta-btn-brand.cta-btn-loading { background-color: var(--pending-color-cta-primary-hover); }
 .cta-btn-buy { background-color: var(--sm-color-cta-positive); }
 .cta-btn-buy:hover:not(:disabled),
 .cta-btn-buy.cta-btn-loading { background-color: var(--sm-color-cta-positive-hover); }

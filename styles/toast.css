@@ -65,6 +65,26 @@
   outline-offset: var(--space-2);
 }
 
+/* Slides up from below the screen's edge, 20px under the toast, and back down
+   on closing, with the same motion as the modal's bottom sheet. */
+.toast[data-slide='in'] {
+  animation: toast-slide-in var(--pending-motion-modal-mobile) both;
+}
+.toast[data-slide='out'] {
+  animation: toast-slide-out var(--pending-motion-modal-mobile) both;
+  pointer-events: none;
+}
+@keyframes toast-slide-in {
+  from { transform: translateY(calc(100% + var(--space-10))); }
+}
+@keyframes toast-slide-out {
+  to { transform: translateY(calc(100% + var(--space-10))); }
+}
+/* As good as instant, but it still ends, which is what removes the toast. */
+@media (prefers-reduced-motion: reduce) {
+  .toast[data-slide] { animation-duration: 1ms; }
+}
+
 /* Mode: fill and text. */
 .toast[data-mode='light'] {
   --toast-bg: var(--sm-color-bg-light-1);

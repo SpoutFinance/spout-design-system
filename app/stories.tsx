@@ -4,8 +4,19 @@
 // stories; a story renders a fixed example, and the Playground story is
 // driven by the Controls panel. Add a component by adding an entry here.
 
-import type { ReactNode } from 'react';
-import { Badge, type BadgeMode, type BadgeType } from '@/components/ui/badge';
+import { useTheme } from 'next-themes';
+import {
+  type ReactNode,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import {
+  Badge,
+  type BadgeMode,
+  type BadgeShape,
+  type BadgeType,
+} from '@/components/ui/badge';
 import {
   Banner,
   type BannerMode,
@@ -31,10 +42,40 @@ import {
 } from '@/components/ui/cta-button';
 import { Dropdown, type DropdownMode } from '@/components/ui/dropdown';
 import {
+  FilterGroup,
+  type FilterGroupItem,
+  type FilterGroupItems,
+  FilterPill,
+  type FilterPillLayout,
+  type FilterPillMode,
+  SortPill,
+} from '@/components/ui/filter-pill';
+import {
   InputField,
+  type InputFieldFormat,
   type InputFieldMode,
   type InputFieldStatus,
 } from '@/components/ui/input-field';
+import {
+  Modal,
+  ModalCard,
+  type ModalLayout,
+  type ModalMode,
+} from '@/components/ui/modal';
+import {
+  NavPill,
+  type NavPillKind,
+  type NavPillSize,
+} from '@/components/ui/nav-pill';
+import {
+  PillTab,
+  type PillTabItem,
+  type PillTabItems,
+  type PillTabState,
+  PillTabs,
+  type PillTabsLayout,
+  type PillTabsMode,
+} from '@/components/ui/pill-tabs';
 import {
   RadioButton,
   type RadioMode,
@@ -42,12 +83,8 @@ import {
 } from '@/components/ui/radio-button';
 import { SearchBar, type SearchBarMode } from '@/components/ui/search-bar';
 import { Select, type SelectMode } from '@/components/ui/select';
+import { Switch, type SwitchMode } from '@/components/ui/switch';
 import { Toast, type ToastMode, type ToastType } from '@/components/ui/toast';
-import {
-  UiPill,
-  type UiPillKind,
-  type UiPillSize,
-} from '@/components/ui/ui-pill';
 import { FOUNDATION_STORIES as F } from './foundations';
 
 /** Placeholder icon for the button's leading / trailing slot. */
@@ -127,15 +164,16 @@ export function buttonCode(a: ButtonArgs): string {
 export type Args = Record<string, string | boolean>;
 
 /** One control in the Controls panel. */
-export type Field =
-  | { key: string; label: string; type: 'text' }
-  | { key: string; label: string; type: 'toggle' }
-  | {
-      key: string;
-      label: string;
-      type: 'select';
-      options: { value: string; label: string }[];
-    };
+export type Field = {
+  key: string;
+  label: string;
+  /** Hides the control when it does not apply to the current args. */
+  when?: (args: Args) => boolean;
+} & (
+  | { type: 'text' }
+  | { type: 'toggle' }
+  | { type: 'select'; options: { value: string; label: string }[] }
+);
 
 /** What a component's Playground story, Controls and Code panels need. */
 export interface Playground {
@@ -241,6 +279,7 @@ export type DockArgs = {
   layout: 'single' | 'double';
   size: CtaSize;
   mode: ButtonDockMode;
+  background: boolean;
   primaryLabel: string;
   secondaryLabel: string;
 };
@@ -248,7 +287,8 @@ export type DockArgs = {
 const DEFAULT_DOCK_ARGS: DockArgs = {
   layout: 'single',
   size: 'lg',
-  mode: 'light',
+  mode: 'dark',
+  background: true,
   primaryLabel: 'Button',
   secondaryLabel: 'Button',
 };
@@ -262,6 +302,7 @@ function renderDock(a: DockArgs, onClick?: (label: string) => void) {
       <ButtonDock
         size={a.size}
         mode={a.mode}
+        background={a.background}
         primary={{
           label: a.primaryLabel,
           onClick: () => onClick?.(a.primaryLabel),
@@ -283,6 +324,7 @@ function dockCode(a: DockArgs): string {
   const props: string[] = [];
   if (a.size !== 'lg') props.push(`size="${a.size}"`);
   if (a.mode !== 'light') props.push(`mode="${a.mode}"`);
+  if (!a.background) props.push('background={false}');
   props.push(`primary={{ label: '${a.primaryLabel}', onClick: onPrimary }}`);
   if (a.layout === 'double') {
     props.push(
@@ -310,10 +352,11 @@ const DOCK_PLAYGROUND: Playground = {
       label: 'Mode',
       type: 'select',
       options: [
-        { value: 'light', label: 'Light' },
         { value: 'dark', label: 'Dark' },
+        { value: 'light', label: 'Light' },
       ],
     },
+    { key: 'background', label: 'Background', type: 'toggle' },
     { key: 'primaryLabel', label: 'Primary label', type: 'text' },
     { key: 'secondaryLabel', label: 'Secondary label', type: 'text' },
   ],
@@ -331,13 +374,15 @@ export type BadgeArgs = {
   label: string;
   type: BadgeType;
   mode: BadgeMode;
+  shape: BadgeShape;
   icon: boolean;
 };
 
 const DEFAULT_BADGE_ARGS: BadgeArgs = {
   label: 'Badge',
   type: 'positive',
-  mode: 'light',
+  mode: 'dark',
+  shape: 'rounded',
   icon: false,
 };
 
@@ -353,6 +398,7 @@ function badgeCode(a: BadgeArgs): string {
   const props: string[] = [];
   if (a.type !== 'positive') props.push(`type="${a.type}"`);
   if (a.mode !== 'light') props.push(`mode="${a.mode}"`);
+  if (a.shape !== 'rounded') props.push(`shape="${a.shape}"`);
   if (a.icon) props.push('icon');
   const open = props.length ? `<Badge ${props.join(' ')}>` : '<Badge>';
   return `import { Badge } from '@/components/ui/badge';\n\n${open}${a.label}</Badge>`;
@@ -368,8 +414,17 @@ const BADGE_PLAYGROUND: Playground = {
       label: 'Mode',
       type: 'select',
       options: [
-        { value: 'light', label: 'Light' },
         { value: 'dark', label: 'Dark' },
+        { value: 'light', label: 'Light' },
+      ],
+    },
+    {
+      key: 'shape',
+      label: 'Shape',
+      type: 'select',
+      options: [
+        { value: 'rounded', label: 'Rounded' },
+        { value: 'square', label: 'Square' },
       ],
     },
     { key: 'icon', label: 'Icon', type: 'toggle' },
@@ -377,7 +432,7 @@ const BADGE_PLAYGROUND: Playground = {
   render: (a) => {
     const b = a as BadgeArgs;
     return (
-      <Badge type={b.type} mode={b.mode} icon={b.icon}>
+      <Badge type={b.type} mode={b.mode} shape={b.shape} icon={b.icon}>
         {b.label}
       </Badge>
     );
@@ -410,18 +465,50 @@ function badgeMode(mode: BadgeMode) {
   );
 }
 
-// ── UI pill ─────────────────────────────────────────────────────────────────
+/** Every type in one shape, dark then light, without and with the icon. */
+function badgeShape(shape: BadgeShape) {
+  return (
+    <div className="flex flex-col" style={{ gap: '12px' }}>
+      {BADGE_TYPES.map((t) => (
+        <div
+          key={t.value}
+          className="flex items-center"
+          style={{ gap: '16px' }}
+        >
+          <span className="dev-caption" style={{ width: '88px' }}>
+            {t.label}
+          </span>
+          {(['dark', 'light'] as const).flatMap((mode) =>
+            [false, true].map((icon) => (
+              <Badge
+                key={`${mode}-${icon}`}
+                type={t.value}
+                mode={mode}
+                shape={shape}
+                icon={icon}
+              >
+                Badge
+              </Badge>
+            )),
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── Nav pill ─────────────────────────────────────────────────────────────────
 
 export type PillArgs = {
   label: string;
-  kind: UiPillKind;
-  size: UiPillSize;
+  kind: NavPillKind;
+  size: NavPillSize;
   stroke: boolean;
   fullWidth: boolean;
 };
 
 const DEFAULT_PILL_ARGS: PillArgs = {
-  label: 'UI Pill',
+  label: 'Nav pill',
   kind: 'primary',
   size: 'lg',
   stroke: false,
@@ -434,8 +521,8 @@ function pillCode(a: PillArgs): string {
   if (a.size !== 'lg') props.push(`size="${a.size}"`);
   if (a.stroke) props.push('stroke');
   if (a.fullWidth) props.push('fullWidth');
-  const open = props.length ? `<UiPill ${props.join(' ')}>` : '<UiPill>';
-  return `import { UiPill } from '@/components/ui/ui-pill';\n\n${open}${a.label}</UiPill>`;
+  const open = props.length ? `<NavPill ${props.join(' ')}>` : '<NavPill>';
+  return `import { NavPill } from '@/components/ui/nav-pill';\n\n${open}${a.label}</NavPill>`;
 }
 
 const PILL_PLAYGROUND: Playground = {
@@ -459,7 +546,7 @@ const PILL_PLAYGROUND: Playground = {
   render: (a, c) => {
     const p = a as PillArgs;
     return (
-      <UiPill
+      <NavPill
         kind={p.kind}
         size={p.size}
         stroke={p.stroke}
@@ -467,7 +554,7 @@ const PILL_PLAYGROUND: Playground = {
         onClick={() => c(p.label)}
       >
         {p.label}
-      </UiPill>
+      </NavPill>
     );
   },
   code: (a) => pillCode(a as PillArgs),
@@ -476,7 +563,7 @@ const PILL_PLAYGROUND: Playground = {
 
 /** One kind as in the Figma sheet: each size, default and hover rows,
     without and with the stroke, in 104px frames. */
-function pillKind(kind: UiPillKind, onClick: (label: string) => void) {
+function pillKind(kind: NavPillKind, onClick: (label: string) => void) {
   return (
     <div className="flex flex-col" style={{ gap: '20px' }}>
       {SIZES.map((size) => (
@@ -493,16 +580,16 @@ function pillKind(kind: UiPillKind, onClick: (label: string) => void) {
               </span>
               {[false, true].map((stroke) => (
                 <div key={String(stroke)} style={{ width: '104px' }}>
-                  <UiPill
+                  <NavPill
                     kind={kind}
                     size={size}
                     stroke={stroke}
                     fullWidth
                     data-state={state === 'hover' ? 'hover' : undefined}
-                    onClick={() => onClick('UI Pill')}
+                    onClick={() => onClick('Nav pill')}
                   >
-                    UI Pill
-                  </UiPill>
+                    Nav pill
+                  </NavPill>
                 </div>
               ))}
             </div>
@@ -512,6 +599,191 @@ function pillKind(kind: UiPillKind, onClick: (label: string) => void) {
     </div>
   );
 }
+
+// ── Pill tabs ───────────────────────────────────────────────────────────────
+
+export type PillTabsArgs = {
+  layout: Exclude<PillTabsLayout, 'auto'>;
+  mode: PillTabsMode;
+  group: boolean;
+  state: PillTabState;
+  count: '2' | '3' | '4';
+  pill1: string;
+  pill2: string;
+  pill3: string;
+  pill4: string;
+};
+
+const DEFAULT_PILL_TABS_ARGS: PillTabsArgs = {
+  layout: 'web',
+  mode: 'dark',
+  group: false,
+  state: 'default',
+  count: '2',
+  pill1: 'Pill 1',
+  pill2: 'Pill 2',
+  pill3: 'Pill 3',
+  pill4: 'Pill 4',
+};
+
+function pillTabItems(a: PillTabsArgs): PillTabItem[] {
+  return [a.pill1, a.pill2, a.pill3, a.pill4]
+    .slice(0, Number(a.count))
+    .map((label, i) => ({ value: `pill-${i + 1}`, label }));
+}
+
+function pillTabsExample(a: PillTabsArgs, onClick: (label: string) => void) {
+  if (!a.group)
+    return (
+      <PillTab
+        state={a.state}
+        mode={a.mode}
+        layout={a.layout}
+        onClick={() => onClick(a.pill1)}
+      >
+        {a.pill1}
+      </PillTab>
+    );
+  const items = pillTabItems(a);
+  return (
+    // Mobile: a 375px phone less Orca's 20px margins, to show the wrapping.
+    <div style={{ width: a.layout === 'mobile' ? '335px' : undefined }}>
+      <PillTabs
+        // Start again on the first pill when the number changes.
+        key={a.count}
+        aria-label="Example views"
+        mode={a.mode}
+        layout={a.layout}
+        tabs={items as unknown as PillTabItems}
+        onChange={(v) => {
+          const label = items.find((t) => t.value === v)?.label;
+          onClick(String(label ?? v));
+        }}
+      />
+    </div>
+  );
+}
+
+/** Examples in the page's own theme: the Dark / Light theme button at the top
+    switches them. */
+function PillTabsInTheme({
+  examples,
+  onClick,
+}: {
+  examples: Partial<PillTabsArgs>[];
+  onClick: (label: string) => void;
+}) {
+  const { resolvedTheme } = useTheme();
+  const mode = resolvedTheme === 'light' ? 'light' : 'dark';
+  return (
+    <div className="flex flex-col" style={{ gap: '40px' }}>
+      {examples.map((e) => (
+        <div key={JSON.stringify(e)}>
+          {pillTabsExample({ ...DEFAULT_PILL_TABS_ARGS, ...e, mode }, onClick)}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const PILL_GROUPS_WEB: Partial<PillTabsArgs>[] = [
+  { group: true, count: '2' },
+  { group: true, count: '3' },
+  { group: true, count: '4' },
+];
+
+const PILL_GROUPS_MOBILE: Partial<PillTabsArgs>[] = [
+  { layout: 'mobile', group: true, count: '3' },
+  {
+    layout: 'mobile',
+    group: true,
+    count: '3',
+    pill1: 'Longer pill 1',
+    pill2: 'Longer pill 2',
+    pill3: 'Longer pill 3',
+  },
+  { layout: 'mobile', group: true, count: '4' },
+];
+
+function pillTabsCode(a: PillTabsArgs): string {
+  const mode = a.mode === 'light' ? '' : ` mode="${a.mode}"`;
+  if (!a.group) {
+    const state = a.state === 'default' ? '' : ` state="${a.state}"`;
+    return `import { PillTab } from '@/components/ui/pill-tabs';\n\n<PillTab${state}${mode}>${a.pill1}</PillTab>`;
+  }
+  const tabs = pillTabItems(a)
+    .map((t) => `    { value: '${t.value}', label: '${t.label}' },`)
+    .join('\n');
+  return `import { PillTabs } from '@/components/ui/pill-tabs';\n\n<PillTabs\n  aria-label="Views"${mode && `\n ${mode}`}\n  tabs={[\n${tabs}\n  ]}\n  value={pill}\n  onChange={setPill}\n/>`;
+}
+
+const PILL_TABS_PLAYGROUND: Playground = {
+  defaults: DEFAULT_PILL_TABS_ARGS,
+  fields: [
+    {
+      key: 'mode',
+      label: 'Mode',
+      type: 'select',
+      options: [
+        { value: 'dark', label: 'Dark' },
+        { value: 'light', label: 'Light' },
+      ],
+    },
+    {
+      key: 'layout',
+      label: 'Device',
+      type: 'select',
+      options: [
+        { value: 'web', label: 'Web' },
+        { value: 'mobile', label: 'Mobile' },
+      ],
+    },
+    { key: 'group', label: 'Grouping', type: 'toggle' },
+    {
+      key: 'state',
+      label: 'State',
+      type: 'select',
+      options: [
+        { value: 'default', label: 'Default' },
+        { value: 'secondary', label: 'Secondary' },
+      ],
+      when: (a) => !a.group,
+    },
+    {
+      key: 'count',
+      label: 'Pills',
+      type: 'select',
+      options: [
+        { value: '2', label: '2' },
+        { value: '3', label: '3' },
+        { value: '4', label: '4' },
+      ],
+      when: (a) => !!a.group,
+    },
+    { key: 'pill1', label: 'Pill 1 text', type: 'text' },
+    {
+      key: 'pill2',
+      label: 'Pill 2 text',
+      type: 'text',
+      when: (a) => !!a.group,
+    },
+    {
+      key: 'pill3',
+      label: 'Pill 3 text',
+      type: 'text',
+      when: (a) => !!a.group && Number(a.count) >= 3,
+    },
+    {
+      key: 'pill4',
+      label: 'Pill 4 text',
+      type: 'text',
+      when: (a) => !!a.group && a.count === '4',
+    },
+  ],
+  render: (a, c) => pillTabsExample(a as PillTabsArgs, c),
+  code: (a) => pillTabsCode(a as PillTabsArgs),
+  hint: () => 'In code the pills pick web or mobile by screen width.',
+};
 
 // ── Callout ─────────────────────────────────────────────────────────────────
 
@@ -528,7 +800,7 @@ export type CalloutArgs = {
 const DEFAULT_CALLOUT_ARGS: CalloutArgs = {
   text: CALLOUT_TEXT,
   type: 'success',
-  mode: 'light',
+  mode: 'dark',
   size: 'md',
 };
 
@@ -562,8 +834,8 @@ const CALLOUT_PLAYGROUND: Playground = {
       label: 'Mode',
       type: 'select',
       options: [
-        { value: 'light', label: 'Light' },
         { value: 'dark', label: 'Dark' },
+        { value: 'light', label: 'Light' },
       ],
     },
     {
@@ -597,7 +869,7 @@ function calloutSize(size: CalloutSize) {
         <div key={t.value} className="flex flex-col" style={{ gap: '6px' }}>
           <span className="dev-caption">{t.label}</span>
           <div className="flex flex-wrap" style={{ gap: '16px' }}>
-            {(['light', 'dark'] as const).map((mode) => (
+            {(['dark', 'light'] as const).map((mode) => (
               <div key={mode} style={{ width: CALLOUT_FRAME }}>
                 <Callout type={t.value} mode={mode} size={size}>
                   {CALLOUT_TEXT}
@@ -626,7 +898,7 @@ const DEFAULT_TOAST_ARGS: ToastArgs = {
   title: 'This is a basic toast',
   description: 'This is a subheading for a toast',
   type: 'success',
-  mode: 'light',
+  mode: 'dark',
   icon: true,
   persistent: true,
 };
@@ -679,8 +951,8 @@ const TOAST_PLAYGROUND: Playground = {
       label: 'Mode',
       type: 'select',
       options: [
-        { value: 'light', label: 'Light' },
         { value: 'dark', label: 'Dark' },
+        { value: 'light', label: 'Light' },
       ],
     },
     { key: 'icon', label: 'Leading icon', type: 'toggle' },
@@ -691,7 +963,7 @@ const TOAST_PLAYGROUND: Playground = {
   hint: () => 'Clear the subheading to hide it.',
 };
 
-/** The base toast's options, light and dark side by side. */
+/** The base toast's options, dark and light side by side. */
 function toastBase(onClick: (label: string) => void) {
   const variants: { name: string; args: Partial<ToastArgs> }[] = [
     { name: 'Default', args: {} },
@@ -705,7 +977,7 @@ function toastBase(onClick: (label: string) => void) {
         <div key={v.name} className="flex flex-col" style={{ gap: '8px' }}>
           <span className="dev-caption">{v.name}</span>
           <div className="flex flex-wrap" style={{ gap: '16px' }}>
-            {(['light', 'dark'] as const).map((mode) => (
+            {(['dark', 'light'] as const).map((mode) => (
               <span key={mode}>
                 {renderToast(
                   { ...DEFAULT_TOAST_ARGS, ...v.args, mode },
@@ -749,7 +1021,7 @@ export type BannerArgs = {
 const DEFAULT_BANNER_ARGS: BannerArgs = {
   text: BANNER_TEXT,
   type: 'default',
-  mode: 'light',
+  mode: 'dark',
   dismissible: true,
 };
 
@@ -761,27 +1033,17 @@ const BANNER_TYPES: { value: BannerType; label: string }[] = [
   { value: 'informative', label: 'Informative' },
 ];
 
-/** A banner on the page colour of its mode, so the partly transparent
-    gradients show what they look like on that page. */
+/** A banner across the canvas. Its partly transparent gradients show the
+    canvas through them, so switch the theme to see each page colour. */
 function renderBanner(a: BannerArgs, onClick?: (label: string) => void) {
   return (
-    <div
-      style={{
-        width: '100%',
-        background:
-          a.mode === 'light'
-            ? 'var(--sm-color-surface-light-primary)'
-            : 'var(--sm-color-surface-dark-primary)',
-      }}
+    <Banner
+      type={a.type}
+      mode={a.mode}
+      onDismiss={a.dismissible ? () => onClick?.('Dismiss') : undefined}
     >
-      <Banner
-        type={a.type}
-        mode={a.mode}
-        onDismiss={a.dismissible ? () => onClick?.('Dismiss') : undefined}
-      >
-        {a.text}
-      </Banner>
-    </div>
+      {a.text}
+    </Banner>
   );
 }
 
@@ -804,8 +1066,8 @@ const BANNER_PLAYGROUND: Playground = {
       label: 'Mode',
       type: 'select',
       options: [
-        { value: 'light', label: 'Light' },
         { value: 'dark', label: 'Dark' },
+        { value: 'light', label: 'Light' },
       ],
     },
     { key: 'dismissible', label: 'Dismissible', type: 'toggle' },
@@ -842,26 +1104,16 @@ export type SearchArgs = {
 const DEFAULT_SEARCH_ARGS: SearchArgs = {
   placeholder: 'Search stocks',
   text: '',
-  mode: 'light',
+  mode: 'dark',
 };
 
 /** The Figma frames are 348px wide. */
 const SEARCH_FRAME = '348px';
 
-/** A search bar on the page colour of its mode, as it sits in the app. */
+/** The search bar on its own, straight on the canvas. */
 function renderSearch(a: SearchArgs) {
   return (
-    <div
-      style={{
-        width: SEARCH_FRAME,
-        padding: '16px',
-        boxSizing: 'content-box',
-        background:
-          a.mode === 'light'
-            ? 'var(--sm-color-surface-light-primary)'
-            : 'var(--sm-color-surface-dark-primary)',
-      }}
-    >
+    <div style={{ width: SEARCH_FRAME }}>
       <SearchBar
         // Remount when the Text control changes, so it shows that text.
         key={a.text}
@@ -892,8 +1144,8 @@ const SEARCH_PLAYGROUND: Playground = {
       label: 'Mode',
       type: 'select',
       options: [
-        { value: 'light', label: 'Light' },
         { value: 'dark', label: 'Dark' },
+        { value: 'light', label: 'Light' },
       ],
     },
   ],
@@ -937,29 +1189,22 @@ export type RadioArgs = {
 
 const DEFAULT_RADIO_ARGS: RadioArgs = {
   size: 'lg',
-  mode: 'light',
+  mode: 'dark',
   checked: false,
   disabled: false,
 };
 
-/** A swatch of the mode's page colour to sit radios on. */
-function onPage(mode: RadioMode, children: ReactNode) {
+/** Components side by side, straight on the canvas with nothing behind. */
+function inRow(children: ReactNode) {
   return (
-    <div
-      className="flex items-center"
-      style={{
-        gap: '12px',
-        padding: '12px 16px',
-        background:
-          mode === 'light'
-            ? 'var(--sm-color-surface-light-primary)'
-            : 'var(--sm-color-surface-dark-primary)',
-      }}
-    >
+    <div className="flex items-center" style={{ gap: '12px' }}>
       {children}
     </div>
   );
 }
+
+/** Labels beside a component follow the workbench theme, as the canvas does. */
+const LABEL_COLOUR = 'var(--buy-text)';
 
 function radioCode(a: RadioArgs): string {
   const props: string[] = ['name="choice"', 'value="a"'];
@@ -980,8 +1225,8 @@ const RADIO_PLAYGROUND: Playground = {
       label: 'Mode',
       type: 'select',
       options: [
-        { value: 'light', label: 'Light' },
         { value: 'dark', label: 'Dark' },
+        { value: 'light', label: 'Light' },
       ],
     },
     { key: 'checked', label: 'Selected', type: 'toggle' },
@@ -989,8 +1234,7 @@ const RADIO_PLAYGROUND: Playground = {
   ],
   render: (a) => {
     const r = a as RadioArgs;
-    return onPage(
-      r.mode,
+    return inRow(
       <RadioButton
         // Remount when Selected changes, so it starts in that state.
         key={String(r.checked)}
@@ -1026,8 +1270,7 @@ function radioStates() {
           </span>
           {(['dark', 'light'] as const).map((mode) => (
             <span key={mode}>
-              {onPage(
-                mode,
+              {inRow(
                 SIZES.map((size) => (
                   <RadioButton
                     key={size}
@@ -1051,8 +1294,7 @@ function radioStates() {
 
 /** A working group: one choice, with labels. */
 function radioGroup(mode: RadioMode) {
-  return onPage(
-    mode,
+  return inRow(
     <fieldset
       className="flex flex-col"
       style={{ gap: '10px', border: 0, margin: 0, padding: 0 }}
@@ -1061,13 +1303,10 @@ function radioGroup(mode: RadioMode) {
         className="sm-font-label-m-strong"
         style={{
           marginBottom: '8px',
-          color:
-            mode === 'light'
-              ? 'var(--sm-color-text-dark-primary)'
-              : 'var(--sm-color-text-light-primary)',
+          color: LABEL_COLOUR,
         }}
       >
-        Repayment
+        Repayment ({mode})
       </legend>
       {['Monthly', 'Quarterly', 'At maturity (unavailable)'].map((label, i) => (
         <label
@@ -1076,10 +1315,7 @@ function radioGroup(mode: RadioMode) {
           className="flex items-center sm-font-label-m"
           style={{
             gap: '8px',
-            color:
-              mode === 'light'
-                ? 'var(--sm-color-text-dark-primary)'
-                : 'var(--sm-color-text-light-primary)',
+            color: LABEL_COLOUR,
           }}
         >
           <RadioButton
@@ -1108,7 +1344,7 @@ export type CheckboxArgs = {
 
 const DEFAULT_CHECKBOX_ARGS: CheckboxArgs = {
   size: 'lg',
-  mode: 'light',
+  mode: 'dark',
   checked: false,
   disabled: false,
 };
@@ -1132,8 +1368,8 @@ const CHECKBOX_PLAYGROUND: Playground = {
       label: 'Mode',
       type: 'select',
       options: [
-        { value: 'light', label: 'Light' },
         { value: 'dark', label: 'Dark' },
+        { value: 'light', label: 'Light' },
       ],
     },
     { key: 'checked', label: 'Selected', type: 'toggle' },
@@ -1141,8 +1377,7 @@ const CHECKBOX_PLAYGROUND: Playground = {
   ],
   render: (a) => {
     const c = a as CheckboxArgs;
-    return onPage(
-      c.mode,
+    return inRow(
       <Checkbox
         // Remount when Selected changes, so it starts in that state.
         key={String(c.checked)}
@@ -1172,8 +1407,7 @@ function checkboxStates() {
           </span>
           {(['dark', 'light'] as const).map((mode) => (
             <span key={mode}>
-              {onPage(
-                mode,
+              {inRow(
                 SIZES.map((size) => (
                   <Checkbox
                     key={size}
@@ -1195,21 +1429,16 @@ function checkboxStates() {
 
 /** A working list with labels. */
 function checkboxList(mode: CheckboxMode) {
-  const text =
-    mode === 'light'
-      ? 'var(--sm-color-text-dark-primary)'
-      : 'var(--sm-color-text-light-primary)';
-  return onPage(
-    mode,
+  return inRow(
     <fieldset
       className="flex flex-col"
       style={{ gap: '10px', border: 0, margin: 0, padding: 0 }}
     >
       <legend
         className="sm-font-label-m-strong"
-        style={{ marginBottom: '8px', color: text }}
+        style={{ marginBottom: '8px', color: LABEL_COLOUR }}
       >
-        Notifications
+        Notifications ({mode})
       </legend>
       {['Price alerts', 'Margin calls', 'Product news (unavailable)'].map(
         (label, i) => (
@@ -1217,7 +1446,7 @@ function checkboxList(mode: CheckboxMode) {
             key={label}
             htmlFor={`notify-${mode}-${i}`}
             className="flex items-center sm-font-label-m"
-            style={{ gap: '8px', color: text }}
+            style={{ gap: '8px', color: LABEL_COLOUR }}
           >
             <Checkbox
               id={`notify-${mode}-${i}`}
@@ -1233,9 +1462,86 @@ function checkboxList(mode: CheckboxMode) {
   );
 }
 
+// ── Switch ──────────────────────────────────────────────────────────────────
+
+export type SwitchArgs = {
+  mode: SwitchMode;
+  on: boolean;
+  disabled: boolean;
+};
+
+const DEFAULT_SWITCH_ARGS: SwitchArgs = {
+  mode: 'dark',
+  on: true,
+  disabled: false,
+};
+
+function switchCode(a: SwitchArgs): string {
+  const props: string[] = [];
+  if (a.mode !== 'light') props.push(`mode="${a.mode}"`);
+  if (a.on) props.push('defaultChecked');
+  if (a.disabled) props.push('disabled');
+  props.push('aria-label="Auto roll"');
+  return `import { Switch } from '@/components/ui/switch';\n\n<Switch ${props.join(' ')} />`;
+}
+
+function switchExample(a: SwitchArgs, onClick: (label: string) => void) {
+  return (
+    <Switch
+      // Remount when On changes, so it starts in that state.
+      key={String(a.on)}
+      mode={a.mode}
+      defaultChecked={a.on}
+      disabled={a.disabled}
+      aria-label="Setting"
+      onChange={(e) => onClick(e.target.checked ? 'On' : 'Off')}
+    />
+  );
+}
+
+/** Examples in the page's own theme: the Dark / Light theme button at the top
+    switches them. */
+function SwitchInTheme({
+  examples,
+  onClick,
+}: {
+  examples: Partial<SwitchArgs>[];
+  onClick: (label: string) => void;
+}) {
+  const { resolvedTheme } = useTheme();
+  const mode = resolvedTheme === 'light' ? 'light' : 'dark';
+  return inRow(
+    examples.map((e) => (
+      <span key={JSON.stringify(e)}>
+        {switchExample({ ...DEFAULT_SWITCH_ARGS, ...e, mode }, onClick)}
+      </span>
+    )),
+  );
+}
+
+const SWITCH_PLAYGROUND: Playground = {
+  defaults: DEFAULT_SWITCH_ARGS,
+  fields: [
+    {
+      key: 'mode',
+      label: 'Mode',
+      type: 'select',
+      options: [
+        { value: 'dark', label: 'Dark' },
+        { value: 'light', label: 'Light' },
+      ],
+    },
+    { key: 'on', label: 'Switch', type: 'toggle' },
+    { key: 'disabled', label: 'Disabled', type: 'toggle' },
+  ],
+  render: (a, c) => switchExample(a as SwitchArgs, c),
+  code: (a) => switchCode(a as SwitchArgs),
+};
+
 // ── Input field ─────────────────────────────────────────────────────────────
 
 export type InputFieldArgs = {
+  format: InputFieldFormat;
   placeholder: string;
   text: string;
   mode: InputFieldMode;
@@ -1244,29 +1550,26 @@ export type InputFieldArgs = {
 };
 
 const DEFAULT_INPUT_ARGS: InputFieldArgs = {
+  format: 'usd',
   placeholder: '$0',
   text: '',
-  mode: 'light',
+  mode: 'dark',
   status: 'none',
   disabled: false,
 };
 
-/** The Figma frames are 144px wide. */
-const INPUT_FRAME = '144px';
-
 function renderInput(a: InputFieldArgs, extra?: { label?: string }) {
-  return onPage(
-    a.mode,
-    <div style={{ width: INPUT_FRAME }}>
+  return inRow(
+    <div>
       <InputField
-        // Remount when the Text control changes, so it shows that text.
-        key={a.text}
+        // Remount when the controls change, so it shows that amount.
+        key={`${a.format} ${a.text}`}
+        format={a.format}
         mode={a.mode}
         status={a.status === 'none' ? undefined : a.status}
         disabled={a.disabled}
         placeholder={a.placeholder}
         defaultValue={a.text}
-        inputMode="decimal"
         aria-label={extra?.label ?? 'Amount'}
       />
     </div>,
@@ -1275,14 +1578,14 @@ function renderInput(a: InputFieldArgs, extra?: { label?: string }) {
 
 function inputCode(a: InputFieldArgs): string {
   const props: string[] = [];
+  if (a.format !== 'usd') props.push(`format="${a.format}"`);
   if (a.mode !== 'light') props.push(`mode="${a.mode}"`);
   if (a.status !== 'none') props.push(`status="${a.status}"`);
   if (a.disabled) props.push('disabled');
   props.push(`placeholder="${a.placeholder}"`);
-  props.push('inputMode="decimal"');
   props.push('aria-label="Amount"');
   props.push('value={amount}');
-  props.push('onChange={(e) => setAmount(e.target.value)}');
+  props.push('onValueChange={setAmount}');
   return `import { InputField } from '@/components/ui/input-field';\n\n<InputField\n  ${props.join('\n  ')}\n/>`;
 }
 
@@ -1290,14 +1593,24 @@ const INPUT_PLAYGROUND: Playground = {
   defaults: DEFAULT_INPUT_ARGS,
   fields: [
     { key: 'placeholder', label: 'Placeholder', type: 'text' },
-    { key: 'text', label: 'Text', type: 'text' },
+    { key: 'text', label: 'Amount', type: 'text' },
+    {
+      key: 'format',
+      label: 'Format',
+      type: 'select',
+      options: [
+        { value: 'usd', label: 'Dollars' },
+        { value: 'number', label: 'Number' },
+        { value: 'none', label: 'Plain text' },
+      ],
+    },
     {
       key: 'mode',
       label: 'Mode',
       type: 'select',
       options: [
-        { value: 'light', label: 'Light' },
         { value: 'dark', label: 'Dark' },
+        { value: 'light', label: 'Light' },
       ],
     },
     {
@@ -1314,19 +1627,19 @@ const INPUT_PLAYGROUND: Playground = {
   ],
   render: (a) => renderInput(a as InputFieldArgs),
   code: (a) => inputCode(a as InputFieldArgs),
-  hint: () => 'Click the field to see the Active state, and type an amount.',
+  hint: () =>
+    'Click the field and type an amount: it adds the $ and commas, and refuses letters.',
 };
 
 const INPUT_STATES: { name: string; args: Partial<InputFieldArgs> }[] = [
   { name: 'Default', args: {} },
-  { name: 'Active (focused)', args: { text: '$0' } },
+  { name: 'Active (has amount)', args: { text: '1250' } },
   { name: 'Disabled', args: { disabled: true } },
-  { name: 'Warning', args: { status: 'warning', text: '$0' } },
-  { name: 'Error', args: { status: 'error', text: '$0' } },
+  { name: 'Warning', args: { status: 'warning', text: '1250' } },
+  { name: 'Error', args: { status: 'error', text: '1250' } },
 ];
 
-/** The Figma sheet: each state, dark and light. Active is shown by
-    focusing the field, so it is the one state drawn by the browser. */
+/** Each state, dark and light. Any field is also Active while focused. */
 function inputStates() {
   return (
     <div className="flex flex-col" style={{ gap: '12px' }}>
@@ -1355,42 +1668,27 @@ function inputStates() {
 
 // ── Select ──────────────────────────────────────────────────────────────────
 
-/** The design's logo stand-in: a plain square, white on dark, grey on light. */
-function logoStandIn(mode: SelectMode) {
-  return (
-    <span
-      style={{
-        display: 'block',
-        background:
-          mode === 'dark' ? 'var(--sm-color-icon-1)' : 'var(--sm-color-icon-2)',
-      }}
-    />
-  );
-}
-
-const selectOptions = (mode: SelectMode) =>
+/** Three options, plain or with the empty grey square. */
+const selectOptions = (icons: boolean) =>
   ['Option1', 'Option2', 'Option3'].map((label) => ({
     value: label,
     label,
-    icon: logoStandIn(mode),
+    icon: icons || undefined,
   }));
 
 export type SelectArgs = {
   placeholder: string;
   mode: SelectMode;
   disabled: boolean;
-  logos: boolean;
+  icons: boolean;
 };
 
 const DEFAULT_SELECT_ARGS: SelectArgs = {
   placeholder: 'Select',
-  mode: 'light',
+  mode: 'dark',
   disabled: false,
-  logos: true,
+  icons: false,
 };
-
-/** The Figma frames are 144px wide. */
-const SELECT_FRAME = '144px';
 
 /** Room under each select for its open menu (field + gap + three rows). */
 const SELECT_ROOM = '200px';
@@ -1399,24 +1697,19 @@ function renderSelect(
   a: SelectArgs,
   extra?: { value?: string; open?: boolean; label?: string },
 ) {
-  return onPage(
-    a.mode,
+  return inRow(
     <div
       style={{
-        width: SELECT_FRAME,
         minHeight: extra?.open ? SELECT_ROOM : undefined,
       }}
     >
       <Select
-        key={`${a.mode}-${a.logos}-${a.disabled}`}
+        key={`${a.mode}-${a.icons}-${a.disabled}`}
         mode={a.mode}
         disabled={a.disabled}
         placeholder={a.placeholder}
-        placeholderIcon={a.logos ? logoStandIn(a.mode) : undefined}
-        options={selectOptions(a.mode).map((o) =>
-          a.logos ? o : { ...o, icon: undefined },
-        )}
-        defaultValue={extra?.value ?? null}
+        options={selectOptions(a.icons)}
+        defaultValue={extra?.value ?? (a.icons ? 'Option1' : null)}
         defaultOpen={extra?.open}
         aria-label={extra?.label ?? 'Choose an option'}
       />
@@ -1429,12 +1722,13 @@ function selectCode(a: SelectArgs): string {
   if (a.mode !== 'light') props.push(`mode="${a.mode}"`);
   if (a.disabled) props.push('disabled');
   props.push(`placeholder="${a.placeholder}"`);
-  props.push('aria-label="Choose an asset"');
+  props.push('aria-label="Choose an option"');
+  const icon = a.icons ? ', icon: true' : '';
   props.push(
-    `options={[\n    { value: 'aapl', label: 'Apple', icon: <AppleLogo /> },\n    { value: 'msft', label: 'Microsoft', icon: <MicrosoftLogo /> },\n  ]}`,
+    `options={[\n    { value: 'option1', label: 'Option1'${icon} },\n    { value: 'option2', label: 'Option2'${icon} },\n  ]}`,
   );
-  props.push('value={asset}');
-  props.push('onValueChange={setAsset}');
+  props.push('value={option}');
+  props.push('onValueChange={setOption}');
   return `import { Select } from '@/components/ui/select';\n\n<Select\n  ${props.join('\n  ')}\n/>`;
 }
 
@@ -1447,12 +1741,12 @@ const SELECT_PLAYGROUND: Playground = {
       label: 'Mode',
       type: 'select',
       options: [
-        { value: 'light', label: 'Light' },
         { value: 'dark', label: 'Dark' },
+        { value: 'light', label: 'Light' },
       ],
     },
     { key: 'disabled', label: 'Disabled', type: 'toggle' },
-    { key: 'logos', label: 'Logo slot', type: 'toggle' },
+    { key: 'icons', label: 'Square icon', type: 'toggle' },
   ],
   render: (a) => (
     <div style={{ minHeight: SELECT_ROOM }}>
@@ -1477,22 +1771,33 @@ const SELECT_STATES: {
   { name: 'Disabled', disabled: true },
 ];
 
-/** The Figma sheets: each state, dark and light. */
-function selectStates() {
+const SELECT_ICON_STATES: typeof SELECT_STATES = [
+  { name: 'Default' },
+  { name: 'Clicked', open: true },
+  { name: 'Disabled', disabled: true },
+];
+
+/** Each state, dark and light, plain or with the square icon. */
+function selectStates(icons: boolean) {
   return (
     <div className="flex flex-col" style={{ gap: '12px' }}>
-      {SELECT_STATES.map((st) => (
+      {(icons ? SELECT_ICON_STATES : SELECT_STATES).map((st) => (
         <div key={st.name} className="flex items-start" style={{ gap: '16px' }}>
           <span
             className="dev-caption"
-            style={{ width: '104px', paddingTop: '20px' }}
+            style={{ width: '104px', paddingTop: '8px' }}
           >
             {st.name}
           </span>
           {(['dark', 'light'] as const).map((mode) => (
             <span key={mode}>
               {renderSelect(
-                { ...DEFAULT_SELECT_ARGS, mode, disabled: !!st.disabled },
+                {
+                  ...DEFAULT_SELECT_ARGS,
+                  mode,
+                  icons,
+                  disabled: !!st.disabled,
+                },
                 { value: st.value, open: st.open, label: `${st.name} ${mode}` },
               )}
             </span>
@@ -1521,26 +1826,33 @@ function optionIcon(mode: DropdownMode) {
 
 export type DropdownArgs = {
   mode: DropdownMode;
+  check: boolean;
   icons: boolean;
   disableLast: boolean;
 };
 
 const DEFAULT_DROPDOWN_ARGS: DropdownArgs = {
-  mode: 'light',
-  icons: true,
+  mode: 'dark',
+  check: true,
+  icons: false,
   disableLast: false,
 };
 
 /** Room under the button for its open menu. */
 const DROPDOWN_ROOM = '200px';
 
-function renderDropdown(
-  a: DropdownArgs,
-  onClick?: (label: string) => void,
-  open?: boolean,
-) {
-  return onPage(
-    a.mode,
+/** A dropdown that remembers what was picked, so its check moves. */
+function DropdownPreview({
+  args: a,
+  onClick,
+  open,
+}: {
+  args: DropdownArgs;
+  onClick?: (label: string) => void;
+  open?: boolean;
+}) {
+  const [picked, setPicked] = useState('Option1');
+  return inRow(
     <div
       style={{
         width: 'var(--pending-menu-w)',
@@ -1548,14 +1860,17 @@ function renderDropdown(
       }}
     >
       <Dropdown
-        key={`${a.mode}-${a.icons}-${a.disableLast}`}
         mode={a.mode}
         defaultOpen={open}
-        items={['Edit', 'Duplicate', 'Archive'].map((label, i) => ({
+        items={['Option1', 'Option2', 'Option3'].map((label, i) => ({
           label,
+          selected: a.check ? label === picked : undefined,
           icon: a.icons ? optionIcon(a.mode) : undefined,
           disabled: a.disableLast && i === 2,
-          onSelect: () => onClick?.(label),
+          onSelect: () => {
+            setPicked(label);
+            onClick?.(label);
+          },
         }))}
       />
     </div>,
@@ -1567,7 +1882,18 @@ function dropdownCode(a: DropdownArgs): string {
   if (a.mode !== 'light') props.push(`mode="${a.mode}"`);
   props.push('label="More options"');
   props.push(
-    `items={[\n    { label: 'Edit', icon: <EditIcon />, onSelect: edit },\n    { label: 'Archive', icon: <ArchiveIcon />, onSelect: archive },\n  ]}`,
+    `items={[\n${['Option1', 'Option2']
+      .map((label) =>
+        [
+          `    { label: '${label}'`,
+          a.check && `selected: picked === '${label}'`,
+          a.icons && 'icon: <Icon />',
+          `onSelect: () => ${a.check ? 'setPicked' : 'run'}('${label}') }`,
+        ]
+          .filter(Boolean)
+          .join(', '),
+      )
+      .join(',\n')},\n  ]}`,
   );
   return `import { Dropdown } from '@/components/ui/dropdown';\n\n<Dropdown\n  ${props.join('\n  ')}\n/>`;
 }
@@ -1580,21 +1906,22 @@ const DROPDOWN_PLAYGROUND: Playground = {
       label: 'Mode',
       type: 'select',
       options: [
-        { value: 'light', label: 'Light' },
         { value: 'dark', label: 'Dark' },
+        { value: 'light', label: 'Light' },
       ],
     },
+    { key: 'check', label: 'Check', type: 'toggle' },
     { key: 'icons', label: 'Row icons', type: 'toggle' },
     { key: 'disableLast', label: 'Disable last row', type: 'toggle' },
   ],
   render: (a, c) => (
     <div style={{ minHeight: DROPDOWN_ROOM }}>
-      {renderDropdown(a as DropdownArgs, c)}
+      <DropdownPreview args={a as DropdownArgs} onClick={c} />
     </div>
   ),
   code: (a) => dropdownCode(a as DropdownArgs),
   hint: () =>
-    'Open it with a click or the keyboard: arrows move, Enter runs the action (logged under Actions), Escape closes.',
+    'Open it with a click or the keyboard: arrows move, Enter picks (logged under Actions), Escape closes. Turn Check off for a menu of actions.',
 };
 
 /** The Figma sheet: Default and Pressed (menu open), dark and light. Hover
@@ -1609,17 +1936,17 @@ function dropdownStates(onClick: (label: string) => void) {
         <div key={st.name} className="flex items-start" style={{ gap: '16px' }}>
           <span
             className="dev-caption"
-            style={{ width: '104px', paddingTop: '16px' }}
+            style={{ width: '104px', paddingTop: '5px' }}
           >
             {st.name}
           </span>
           {(['dark', 'light'] as const).map((mode) => (
             <span key={mode}>
-              {renderDropdown(
-                { ...DEFAULT_DROPDOWN_ARGS, mode },
-                onClick,
-                st.open,
-              )}
+              <DropdownPreview
+                args={{ ...DEFAULT_DROPDOWN_ARGS, mode }}
+                onClick={onClick}
+                open={st.open}
+              />
             </span>
           ))}
         </div>
@@ -1628,9 +1955,571 @@ function dropdownStates(onClick: (label: string) => void) {
   );
 }
 
-const DOCK_MODES: ButtonDockMode[] = ['light', 'dark'];
+// ── Filter and sort ─────────────────────────────────────────────────────────
 
-/** Each size in Light and Dark side by side, as in the Figma frames. */
+export type FilterSortArgs = {
+  show: 'both' | 'filter' | 'sort';
+  mode: FilterPillMode;
+  layout: Exclude<FilterPillLayout, 'auto'>;
+  /** Filters only: Sort is always a single pill. */
+  group: boolean;
+  count: '2' | '3' | '4';
+  /** Filters only, one setting per filter: tick any number of options. */
+  checkbox1: boolean;
+  checkbox2: boolean;
+  checkbox3: boolean;
+  checkbox4: boolean;
+  applied: boolean;
+};
+
+const DEFAULT_FILTER_SORT_ARGS: FilterSortArgs = {
+  show: 'both',
+  mode: 'dark',
+  layout: 'web',
+  group: false,
+  count: '2',
+  checkbox1: false,
+  checkbox2: false,
+  checkbox3: false,
+  checkbox4: false,
+  applied: false,
+};
+
+const FILTER_OPTIONS = [1, 2, 3].map((n) => ({
+  value: `filter-${n}`,
+  label: `Filter ${n}`,
+}));
+const SORT_OPTIONS = [1, 2, 3].map((n) => ({
+  value: `sort-${n}`,
+  label: `Sort ${n}`,
+}));
+
+/** Whether each filter in the row has checkboxes, left to right. */
+function filterCheckboxes(a: FilterSortArgs): boolean[] {
+  return [a.checkbox1, a.checkbox2, a.checkbox3, a.checkbox4].slice(
+    0,
+    a.group ? Number(a.count) : 1,
+  );
+}
+
+function filterSortExample(
+  a: FilterSortArgs,
+  onClick: (label: string) => void,
+  open = false,
+) {
+  const report = (options: typeof FILTER_OPTIONS) => (value: string) =>
+    onClick(options.find((o) => o.value === value)?.label ?? value);
+  // On mobile the app opens a sheet, so here a press is only reported.
+  const onMobilePress = () => onClick('Opens the mobile modal');
+  const filter = (
+    label: string,
+    checkboxes: boolean,
+    chosen = ['filter-1'],
+  ): FilterGroupItem =>
+    checkboxes
+      ? {
+          label,
+          options: FILTER_OPTIONS,
+          onMobilePress,
+          checkboxes: true,
+          defaultValue: chosen,
+          onValueChange: (v) =>
+            onClick(
+              FILTER_OPTIONS.filter((o) => v.includes(o.value))
+                .map((o) => o.label)
+                .join(', ') || 'None',
+            ),
+        }
+      : {
+          label,
+          options: FILTER_OPTIONS,
+          onMobilePress,
+          onValueChange: report(FILTER_OPTIONS),
+        };
+  const group = filterCheckboxes(a).map((on, i) =>
+    filter(`Filter pill ${i + 1}`, on),
+  );
+  return (
+    <div
+      className="flex flex-wrap items-start"
+      style={{
+        gap: '20px',
+        // Mobile: a 375px phone less Orca's 20px margins, to show the wrapping.
+        width: a.layout === 'mobile' ? '335px' : undefined,
+      }}
+    >
+      {a.show !== 'sort' &&
+        (a.group ? (
+          <FilterGroup
+            mode={a.mode}
+            layout={a.layout}
+            filters={group as unknown as FilterGroupItems}
+          />
+        ) : (
+          <FilterPill
+            {...filter(
+              'Filter',
+              a.checkbox1,
+              open ? ['filter-1', 'filter-2'] : undefined,
+            )}
+            mode={a.mode}
+            layout={a.layout}
+            defaultOpen={open}
+          />
+        ))}
+      {a.show !== 'filter' && (
+        <SortPill
+          // Remount when Sort applied changes, so it starts in that state.
+          key={`sort-${a.applied}`}
+          mode={a.mode}
+          layout={a.layout}
+          options={SORT_OPTIONS}
+          onMobilePress={onMobilePress}
+          defaultValue={a.applied ? 'sort-2' : 'sort-1'}
+          defaultOpen={open}
+          onValueChange={report(SORT_OPTIONS)}
+        />
+      )}
+    </div>
+  );
+}
+
+/** Whether the toast about the mobile pills is open. Kept outside the preview,
+    so the toast can slide out after the preview has gone. */
+const mobileFilterNote = {
+  open: false,
+  listeners: new Set<() => void>(),
+  set(open: boolean) {
+    mobileFilterNote.open = open;
+    for (const listener of mobileFilterNote.listeners) listener();
+  },
+  subscribe(listener: () => void) {
+    mobileFilterNote.listeners.add(listener);
+    return () => {
+      mobileFilterNote.listeners.delete(listener);
+    };
+  },
+};
+
+/** The toast at the bottom right of the page saying why the mobile pills open
+    nothing here. The workbench renders it once. */
+export function MobileFilterToast() {
+  const { resolvedTheme } = useTheme();
+  const open = useSyncExternalStore(
+    mobileFilterNote.subscribe,
+    () => mobileFilterNote.open,
+    () => false,
+  );
+  return (
+    <div
+      style={{
+        position: 'fixed',
+        right: '20px',
+        bottom: '20px',
+        zIndex: 50,
+        width: TOAST_FRAME,
+        maxWidth: 'calc(100vw - 40px)',
+      }}
+    >
+      <Toast
+        type="informative"
+        mode={resolvedTheme === 'light' ? 'light' : 'dark'}
+        slide
+        open={open}
+        title="Opens a modal on mobile"
+        description="Filter and sort open from the bottom of the screen. Not testable here."
+        onClose={() => mobileFilterNote.set(false)}
+      />
+    </div>
+  );
+}
+
+/** The mobile pills: the toast opens with them and closes when they go.
+    Pressing a pill brings a dismissed toast back. */
+function MobileFilterDemo({
+  onClick,
+  children,
+}: {
+  onClick: (label: string) => void;
+  children: (press: (label: string) => void) => ReactNode;
+}) {
+  useEffect(() => {
+    mobileFilterNote.set(true);
+    return () => mobileFilterNote.set(false);
+  }, []);
+  return children((label) => {
+    onClick(label);
+    mobileFilterNote.set(true);
+  });
+}
+
+/** Room below the pills for an open menu (gap + three rows). */
+const FILTER_MENU_ROOM = '160px';
+
+/** Examples in the page's own theme: the Dark / Light theme button at the top
+    switches them. */
+function FilterSortInTheme({
+  examples,
+  open,
+  onClick,
+}: {
+  examples: Partial<FilterSortArgs>[];
+  open?: boolean;
+  onClick: (label: string) => void;
+}) {
+  const { resolvedTheme } = useTheme();
+  const mode = resolvedTheme === 'light' ? 'light' : 'dark';
+  const mobile = examples.some((e) => e.layout === 'mobile');
+  const list = (press: (label: string) => void) => (
+    <div
+      className="flex flex-col"
+      style={{
+        gap: mobile ? '24px' : '40px',
+        paddingBottom: mobile ? undefined : FILTER_MENU_ROOM,
+      }}
+    >
+      {examples.map((e) => (
+        <div key={JSON.stringify(e)}>
+          {filterSortExample(
+            { ...DEFAULT_FILTER_SORT_ARGS, ...e, mode },
+            press,
+            open,
+          )}
+        </div>
+      ))}
+    </div>
+  );
+  return mobile ? (
+    <MobileFilterDemo onClick={onClick}>{list}</MobileFilterDemo>
+  ) : (
+    list(onClick)
+  );
+}
+
+const FILTER_GROUPS: Partial<FilterSortArgs>[] = [
+  { show: 'filter', group: true, count: '2' },
+  { show: 'filter', group: true, count: '3' },
+  { show: 'filter', group: true, count: '4' },
+];
+
+const FILTER_GROUPS_AND_SORT: Partial<FilterSortArgs>[] = FILTER_GROUPS.map(
+  (g) => ({ ...g, show: 'both' }),
+);
+
+const FILTER_SORT_MOBILE: Partial<FilterSortArgs>[] = [
+  { layout: 'mobile', show: 'both' },
+  { layout: 'mobile', show: 'both', group: true, count: '2' },
+  { layout: 'mobile', show: 'filter', group: true, count: '4' },
+];
+
+function filterSortCode(a: FilterSortArgs): string {
+  const mode = a.mode === 'light' ? '' : `\n  mode="${a.mode}"`;
+  const optionList = (name: string) =>
+    `const ${name.toLowerCase()}Options = [\n${[1, 2, 3]
+      .map(
+        (n) =>
+          `  { value: '${name.toLowerCase()}-${n}', label: '${name} ${n}' },`,
+      )
+      .join('\n')}\n];`;
+  const press = (name: string) =>
+    a.layout === 'mobile' ? `\n  onMobilePress={open${name}Sheet}` : '';
+  const names: string[] = [];
+  const lists: string[] = [];
+  const body: string[] = [];
+  if (a.show !== 'sort') {
+    lists.push(optionList('Filter'));
+    if (a.group) {
+      names.push('FilterGroup');
+      const items = filterCheckboxes(a)
+        .map(
+          (on, i) =>
+            `    { label: 'Filter pill ${i + 1}', options: filterOptions${on ? ', checkboxes: true' : ''}${a.layout === 'mobile' ? ', onMobilePress: openFilterSheet' : ''} },`,
+        )
+        .join('\n');
+      body.push(`<FilterGroup${mode}\n  filters={[\n${items}\n  ]}\n/>`);
+    } else {
+      names.push('FilterPill');
+      body.push(
+        `<FilterPill\n  label="Filter"${mode}${a.checkbox1 ? '\n  checkboxes' : ''}\n  options={filterOptions}\n  value={filter}\n  onValueChange={setFilter}${press('Filter')}\n/>`,
+      );
+    }
+  }
+  if (a.show !== 'filter') {
+    names.push('SortPill');
+    lists.push(optionList('Sort'));
+    body.push(
+      `<SortPill${mode}\n  options={sortOptions}\n  value={sort}\n  onValueChange={setSort}${press('Sort')}\n/>`,
+    );
+  }
+  return `import { ${names.join(', ')} } from '@/components/ui/filter-pill';\n\n${lists.join('\n')}\n\n${body.join('\n')}`;
+}
+
+const FILTER_SORT_PLAYGROUND: Playground = {
+  defaults: DEFAULT_FILTER_SORT_ARGS,
+  fields: [
+    {
+      key: 'show',
+      label: 'Show',
+      type: 'select',
+      options: [
+        { value: 'both', label: 'Filter and sort' },
+        { value: 'filter', label: 'Filter only' },
+        { value: 'sort', label: 'Sort only' },
+      ],
+    },
+    {
+      key: 'mode',
+      label: 'Mode',
+      type: 'select',
+      options: [
+        { value: 'dark', label: 'Dark' },
+        { value: 'light', label: 'Light' },
+      ],
+    },
+    {
+      key: 'layout',
+      label: 'Device',
+      type: 'select',
+      options: [
+        { value: 'web', label: 'Web' },
+        { value: 'mobile', label: 'Mobile' },
+      ],
+    },
+    {
+      key: 'group',
+      label: 'Filter group',
+      type: 'toggle',
+      when: (a) => a.show !== 'sort',
+    },
+    {
+      key: 'count',
+      label: 'Filters',
+      type: 'select',
+      options: [
+        { value: '2', label: '2' },
+        { value: '3', label: '3' },
+        { value: '4', label: '4' },
+      ],
+      when: (a) => a.show !== 'sort' && !!a.group,
+    },
+    {
+      key: 'checkbox1',
+      label: 'Checkbox',
+      type: 'toggle',
+      when: (a) => a.layout === 'web' && a.show !== 'sort' && !a.group,
+    },
+    ...(['1st', '2nd', '3rd', '4th'] as const).map(
+      (nth, i): Field => ({
+        key: `checkbox${i + 1}`,
+        label: `Checkbox on ${nth}`,
+        type: 'toggle',
+        when: (a) =>
+          a.layout === 'web' &&
+          a.show !== 'sort' &&
+          !!a.group &&
+          i < Number(a.count),
+      }),
+    ),
+    {
+      key: 'applied',
+      label: 'Sort applied',
+      type: 'toggle',
+      when: (a) => a.show !== 'filter',
+    },
+  ],
+  render: (a, c) =>
+    a.layout === 'mobile' ? (
+      <MobileFilterDemo onClick={c}>
+        {(press) => filterSortExample(a as FilterSortArgs, press)}
+      </MobileFilterDemo>
+    ) : (
+      <div style={{ paddingBottom: FILTER_MENU_ROOM }}>
+        {filterSortExample(a as FilterSortArgs, c)}
+      </div>
+    ),
+  code: (a) => filterSortCode(a as FilterSortArgs),
+  hint: () => 'In code the pills pick web or mobile by screen width.',
+};
+
+// ── Modal ───────────────────────────────────────────────────────────────────
+
+export type ModalArgs = {
+  layout: ModalLayout;
+  mode: ModalMode;
+  title: string;
+  heading: string;
+  subheading: string;
+  buttons: 'double' | 'single' | 'none';
+  primaryLabel: string;
+  secondaryLabel: string;
+};
+
+const DEFAULT_MODAL_ARGS: ModalArgs = {
+  layout: 'web',
+  mode: 'dark',
+  title: 'Modal heading',
+  heading: 'Heading',
+  subheading:
+    'This is an example of a subheading. It is long enough to run onto a second line.',
+  buttons: 'double',
+  primaryLabel: 'Button 2',
+  secondaryLabel: 'Button 1',
+};
+
+/** The props a ModalCard and a Modal share, from the controls. */
+function modalProps(a: ModalArgs, onClick?: (label: string) => void) {
+  return {
+    mode: a.mode,
+    title: a.title,
+    heading: a.heading,
+    subheading: a.subheading,
+    primary:
+      a.buttons === 'none'
+        ? undefined
+        : { label: a.primaryLabel, onClick: () => onClick?.(a.primaryLabel) },
+    secondary:
+      a.buttons === 'double'
+        ? {
+            label: a.secondaryLabel,
+            onClick: () => onClick?.(a.secondaryLabel),
+          }
+        : undefined,
+  };
+}
+
+/** One example, dark then light. */
+function modalModes(a: Partial<ModalArgs>, onClick: (label: string) => void) {
+  return (
+    <div className="flex flex-col" style={{ gap: '24px' }}>
+      {(['dark', 'light'] as const).map((mode) => (
+        <ModalCard
+          key={mode}
+          {...modalProps({ ...DEFAULT_MODAL_ARGS, ...a, mode }, onClick)}
+          layout={a.layout}
+          onClose={() => onClick('Close')}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** Buttons that open the real modal over the page. */
+function ModalOpener({ onClick }: { onClick: (label: string) => void }) {
+  const [mode, setMode] = useState<ModalMode | null>(null);
+  const close = (label: string) => {
+    onClick(label);
+    setMode(null);
+  };
+  return inRow(
+    <>
+      {(['dark', 'light'] as const).map((m) => (
+        <CtaButton key={m} size="md" onClick={() => setMode(m)}>
+          Open {m} modal
+        </CtaButton>
+      ))}
+      {(['dark', 'light'] as const).map((m) => (
+        <Modal
+          key={m}
+          {...modalProps({ ...DEFAULT_MODAL_ARGS, mode: m }, close)}
+          open={mode === m}
+          onClose={() => close('Close')}
+        />
+      ))}
+    </>,
+  );
+}
+
+function modalCode(a: ModalArgs): string {
+  const props: string[] = ['open={open}', 'onClose={() => setOpen(false)}'];
+  if (a.mode !== 'light') props.push(`mode="${a.mode}"`);
+  props.push(`title="${a.title}"`);
+  if (a.heading) props.push(`heading="${a.heading}"`);
+  if (a.subheading) props.push(`subheading="${a.subheading}"`);
+  if (a.buttons !== 'none')
+    props.push(`primary={{ label: '${a.primaryLabel}', onClick: onConfirm }}`);
+  if (a.buttons === 'double')
+    props.push(
+      `secondary={{ label: '${a.secondaryLabel}', onClick: () => setOpen(false) }}`,
+    );
+  return `import { Modal } from '@/components/ui/modal';\n\n<Modal\n  ${props.join('\n  ')}\n/>`;
+}
+
+const MODAL_PLAYGROUND: Playground = {
+  defaults: DEFAULT_MODAL_ARGS,
+  fields: [
+    {
+      key: 'layout',
+      label: 'Device',
+      type: 'select',
+      options: [
+        { value: 'web', label: 'Web' },
+        { value: 'mobile', label: 'Mobile' },
+      ],
+    },
+    {
+      key: 'mode',
+      label: 'Mode',
+      type: 'select',
+      options: [
+        { value: 'dark', label: 'Dark' },
+        { value: 'light', label: 'Light' },
+      ],
+    },
+    {
+      key: 'buttons',
+      label: 'Buttons',
+      type: 'select',
+      options: [
+        { value: 'double', label: 'Two' },
+        { value: 'single', label: 'One' },
+        { value: 'none', label: 'None' },
+      ],
+    },
+    { key: 'title', label: 'Title bar', type: 'text' },
+    { key: 'heading', label: 'Heading', type: 'text' },
+    { key: 'subheading', label: 'Subheading', type: 'text' },
+    { key: 'primaryLabel', label: 'Primary label', type: 'text' },
+    { key: 'secondaryLabel', label: 'Secondary label', type: 'text' },
+  ],
+  render: (a, c) => (
+    <ModalCard
+      {...modalProps(a as ModalArgs, c)}
+      layout={(a as ModalArgs).layout}
+      onClose={() => c('Close')}
+    />
+  ),
+  code: (a) => modalCode(a as ModalArgs),
+  hint: () =>
+    'Shown in place here. See the Open story for the modal over the page. In code the modal picks web or mobile by screen width.',
+};
+
+/** Each size, single and double, with no fill or top line. Dark and light
+    look the same without them. */
+function dockNoBackground(onClick: (label: string) => void) {
+  return (
+    <div className="flex flex-col" style={{ gap: '20px' }}>
+      {SIZES.map((size) => (
+        <div key={size} className="flex flex-col" style={{ gap: '8px' }}>
+          <span className="dev-caption">{SIZE_NAME[size]}</span>
+          <div className="flex flex-wrap" style={{ gap: '16px' }}>
+            {(['single', 'double'] as const).map((layout) => (
+              <div key={layout}>
+                {renderDock(
+                  { ...DEFAULT_DOCK_ARGS, layout, size, background: false },
+                  onClick,
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const DOCK_MODES: ButtonDockMode[] = ['dark', 'light'];
+
+/** Each size in Dark and Light side by side, as in the Figma frames. */
 function dockSizes(
   layout: DockArgs['layout'],
   onClick: (label: string) => void,
@@ -1887,7 +2776,7 @@ export const COMPONENTS: ComponentEntry[] = [
         id: 'single',
         name: 'Single',
         description:
-          'One primary button across the dock, in the light and dark modes.',
+          'One primary button across the dock, in the dark and light modes.',
         render: (c) => dockSizes('single', c),
         args: { layout: 'single' },
       },
@@ -1895,9 +2784,17 @@ export const COMPONENTS: ComponentEntry[] = [
         id: 'double',
         name: 'Double',
         description:
-          'Secondary on the left, primary on the right, in the light and dark modes.',
+          'Secondary on the left, primary on the right, in the dark and light modes.',
         render: (c) => dockSizes('double', c),
         args: { layout: 'double' },
+      },
+      {
+        id: 'no-background',
+        name: 'No background',
+        description:
+          'Single and double with no fill or top line. The frame and spacing stay the same.',
+        render: (c) => dockNoBackground(c),
+        args: { background: false },
       },
     ],
   },
@@ -1915,6 +2812,13 @@ export const COMPONENTS: ComponentEntry[] = [
           'Change any option in Controls and the badge updates live.',
       },
       {
+        id: 'dark',
+        name: 'Dark',
+        description: 'Every type in the dark mode, without and with the icon.',
+        render: () => badgeMode('dark'),
+        args: { mode: 'dark' },
+      },
+      {
         id: 'light',
         name: 'Light',
         description: 'Every type in the light mode, without and with the icon.',
@@ -1922,17 +2826,25 @@ export const COMPONENTS: ComponentEntry[] = [
         args: { mode: 'light' },
       },
       {
-        id: 'dark',
-        name: 'Dark',
-        description: 'Every type in the dark mode, without and with the icon.',
-        render: () => badgeMode('dark'),
-        args: { mode: 'dark' },
+        id: 'rounded',
+        name: 'Rounded',
+        description: 'Pill corners, the default. Every type, dark and light.',
+        render: () => badgeShape('rounded'),
+        args: { shape: 'rounded' },
+      },
+      {
+        id: 'square',
+        name: 'Square',
+        description:
+          'Slightly rounded square corners (6px). Every type, dark and light.',
+        render: () => badgeShape('square'),
+        args: { shape: 'square' },
       },
     ],
   },
   {
-    id: 'ui-pill',
-    name: 'UI pill',
+    id: 'nav-pill',
+    name: 'Nav pills',
     group: 'Design system',
     figma: 'Components file, node 262:11838',
     playground: PILL_PLAYGROUND,
@@ -1969,6 +2881,59 @@ export const COMPONENTS: ComponentEntry[] = [
     ],
   },
   {
+    id: 'pill-tabs',
+    name: 'Pill tabs',
+    group: 'Design system',
+    figma:
+      'SF-Internal-Dashboard, nodes 3377:15173 (web) and 3377:15462 (mobile)',
+    playground: PILL_TABS_PLAYGROUND,
+    stories: [
+      {
+        id: 'playground',
+        name: 'Playground',
+        description:
+          'Change any option in Controls and the pills update live. Turn on Grouping for two to four pills.',
+      },
+      {
+        id: 'default',
+        name: 'Default',
+        description: 'The chosen pill. Blue in both dark and light.',
+        render: (c) => <PillTabsInTheme examples={[{}]} onClick={c} />,
+        args: { state: 'default' },
+      },
+      {
+        id: 'secondary',
+        name: 'Secondary',
+        description:
+          'A pill that is not chosen. Switch between Dark and Light theme at the top to see each one.',
+        render: (c) => (
+          <PillTabsInTheme examples={[{ state: 'secondary' }]} onClick={c} />
+        ),
+        args: { state: 'secondary' },
+      },
+      {
+        id: 'group',
+        name: 'Group, web',
+        description:
+          'Two, three or four pills, 32px apart. Click one to choose it.',
+        render: (c) => (
+          <PillTabsInTheme examples={PILL_GROUPS_WEB} onClick={c} />
+        ),
+        args: { group: true },
+      },
+      {
+        id: 'group-mobile',
+        name: 'Group, mobile',
+        description:
+          'Two to four pills, 16px apart. Up to three short ones share a line; the rest, and longer ones, move to the next.',
+        render: (c) => (
+          <PillTabsInTheme examples={PILL_GROUPS_MOBILE} onClick={c} />
+        ),
+        args: { layout: 'mobile', group: true, count: '3' },
+      },
+    ],
+  },
+  {
     id: 'callout',
     name: 'Callout',
     group: 'Design system',
@@ -1984,14 +2949,14 @@ export const COMPONENTS: ComponentEntry[] = [
       {
         id: 'medium',
         name: 'Medium',
-        description: 'Every type, light and dark, at 14px.',
+        description: 'Every type, dark and light, at 14px.',
         render: () => calloutSize('md'),
         args: { size: 'md' },
       },
       {
         id: 'small',
         name: 'Small',
-        description: 'Every type, light and dark, at 12px.',
+        description: 'Every type, dark and light, at 12px.',
         render: () => calloutSize('sm'),
         args: { size: 'sm' },
       },
@@ -2015,7 +2980,7 @@ export const COMPONENTS: ComponentEntry[] = [
         id: 'base',
         name: 'Base toast',
         description:
-          'The options: subheading, leading icon and close button, light and dark.',
+          'The options: subheading, leading icon and close button, dark and light.',
         render: (c) => toastBase(c),
       },
       {
@@ -2052,7 +3017,7 @@ export const COMPONENTS: ComponentEntry[] = [
       {
         id: 'dark',
         name: 'Dark',
-        description: 'Every type on the dark page.',
+        description: 'Every type in dark mode. Best seen on the dark theme.',
         render: (c) => bannerMode('dark', c),
         args: { mode: 'dark' },
       },
@@ -2060,7 +3025,7 @@ export const COMPONENTS: ComponentEntry[] = [
         id: 'light',
         name: 'Light',
         description:
-          'Every type on the light page. Positive, Special and Informative are partly transparent, so the light page shows through.',
+          'Every type in light mode. Positive, Special and Informative are partly transparent, so the page shows through: use the light theme to see them as they appear in the app.',
         render: (c) => bannerMode('light', c),
         args: { mode: 'light' },
       },
@@ -2083,7 +3048,7 @@ export const COMPONENTS: ComponentEntry[] = [
         id: 'states',
         name: 'States',
         description:
-          'Default and Pressed, dark and light, each on its page colour. Click a Default field to see the Pressed look while focused.',
+          'Default and Pressed, dark and light. Click a Default field to see the Pressed look while focused.',
         render: () => searchStates(),
       },
     ],
@@ -2098,7 +3063,8 @@ export const COMPONENTS: ComponentEntry[] = [
       {
         id: 'playground',
         name: 'Playground',
-        description: 'Change any option in Controls, or click the radio.',
+        description:
+          'Change any option in Controls, or click the radio. Click again to clear it.',
       },
       {
         id: 'states',
@@ -2111,11 +3077,11 @@ export const COMPONENTS: ComponentEntry[] = [
         id: 'group',
         name: 'Group',
         description:
-          'A working group with labels: click or use the arrow keys. The third option is disabled.',
+          'A working group with labels: click or use the arrow keys, and click the selected one again to clear it. The third option is disabled.',
         render: () => (
           <div className="flex flex-wrap" style={{ gap: '16px' }}>
-            {radioGroup('light')}
             {radioGroup('dark')}
+            {radioGroup('light')}
           </div>
         ),
       },
@@ -2147,10 +3113,55 @@ export const COMPONENTS: ComponentEntry[] = [
           'A working list with labels: click a label or press Space. The third option is disabled.',
         render: () => (
           <div className="flex flex-wrap" style={{ gap: '16px' }}>
-            {checkboxList('light')}
             {checkboxList('dark')}
+            {checkboxList('light')}
           </div>
         ),
+      },
+    ],
+  },
+  {
+    id: 'switch',
+    name: 'Switch',
+    group: 'Design system',
+    figma: 'SF-Internal-Dashboard, node 4491:8907',
+    playground: SWITCH_PLAYGROUND,
+    stories: [
+      {
+        id: 'playground',
+        name: 'Playground',
+        description: 'Change any option in Controls, or click the switch.',
+      },
+      {
+        id: 'on',
+        name: 'On',
+        description: 'Navy in both dark and light.',
+        render: (c) => <SwitchInTheme examples={[{ on: true }]} onClick={c} />,
+        args: { on: true },
+      },
+      {
+        id: 'off',
+        name: 'Off',
+        description:
+          'Grey. Switch between Dark and Light theme at the top to see each one.',
+        render: (c) => <SwitchInTheme examples={[{ on: false }]} onClick={c} />,
+        args: { on: false },
+      },
+      {
+        id: 'disabled',
+        name: 'Disabled',
+        description:
+          'On and off, at half strength. Switch between Dark and Light theme at the top to see each one.',
+        render: (c) => (
+          <SwitchInTheme
+            examples={[
+              { on: true, disabled: true },
+              { on: false, disabled: true },
+            ]}
+            onClick={c}
+          />
+        ),
+        args: { disabled: true },
       },
     ],
   },
@@ -2171,7 +3182,7 @@ export const COMPONENTS: ComponentEntry[] = [
         id: 'states',
         name: 'States',
         description:
-          'Default, Disabled, Warning and Error, dark and light. Active is the focused field: click one to see it.',
+          'Every state, dark and light. A field is Active while focused or holding an amount: click a Default one to see it fade in.',
         render: () => inputStates(),
       },
     ],
@@ -2181,7 +3192,7 @@ export const COMPONENTS: ComponentEntry[] = [
     name: 'Select',
     group: 'Design system',
     figma:
-      'Components file, nodes 383:1975 (Select - Base) and 383:2200 (Select - Main)',
+      'Components file, nodes 383:1975 (Select - Base) and 383:2200 (Select - Main); SF-Internal-Dashboard, node 4491:8454 (with icon)',
     playground: SELECT_PLAYGROUND,
     stories: [
       {
@@ -2195,7 +3206,15 @@ export const COMPONENTS: ComponentEntry[] = [
         name: 'States',
         description:
           'Default, Clicked, Selected, Selected and clicked, and Disabled, dark and light. Hover an option to see its hover row.',
-        render: () => selectStates(),
+        render: () => selectStates(false),
+      },
+      {
+        id: 'with-icon',
+        name: 'With icon',
+        description:
+          'The same select with a grey square on the left, ready for an icon. The menu rows have it too.',
+        render: () => selectStates(true),
+        args: { icons: true },
       },
     ],
   },
@@ -2218,6 +3237,193 @@ export const COMPONENTS: ComponentEntry[] = [
         description:
           'Default and Pressed (menu open), dark and light. Hover the ••• button or a row to see their hover looks.',
         render: (c) => dropdownStates(c),
+      },
+    ],
+  },
+  {
+    id: 'filter-pill',
+    name: 'Filter and sort',
+    group: 'Design system',
+    figma: "None: taken from spout-client-web's Buy page",
+    playground: FILTER_SORT_PLAYGROUND,
+    stories: [
+      {
+        id: 'playground',
+        name: 'Playground',
+        description: 'Change any option in Controls, or open a pill.',
+      },
+      {
+        id: 'filter',
+        name: 'Filter',
+        description: 'One filter. It reads the chosen option.',
+        render: (c) => (
+          <FilterSortInTheme examples={[{ show: 'filter' }]} onClick={c} />
+        ),
+        args: { show: 'filter' },
+      },
+      {
+        id: 'filter-open',
+        name: 'Filter, open',
+        description: 'A tick marks the chosen option.',
+        render: (c) => (
+          <FilterSortInTheme examples={[{ show: 'filter' }]} open onClick={c} />
+        ),
+        args: { show: 'filter' },
+      },
+      {
+        id: 'filter-checkbox',
+        name: 'Filter, checkbox',
+        description:
+          'Tick any number of options. The menu stays open, and the pill counts the rest: Filter 1 +1.',
+        render: (c) => (
+          <FilterSortInTheme
+            examples={[{ show: 'filter', checkbox1: true }]}
+            open
+            onClick={c}
+          />
+        ),
+        args: { show: 'filter', checkbox1: true },
+      },
+      {
+        id: 'filter-group',
+        name: 'Filter group',
+        description: 'Two, three or four filters. Each keeps its own choice.',
+        render: (c) => (
+          <FilterSortInTheme examples={FILTER_GROUPS} onClick={c} />
+        ),
+        args: { show: 'filter', group: true },
+      },
+      {
+        id: 'filter-group-checkbox',
+        name: 'Filter group, checkbox',
+        description:
+          'Each filter has its own setting: here the first takes several options and the second only one.',
+        render: (c) => (
+          <FilterSortInTheme
+            examples={[{ show: 'filter', group: true, checkbox1: true }]}
+            onClick={c}
+          />
+        ),
+        args: { show: 'filter', group: true, checkbox1: true },
+      },
+      {
+        id: 'sort',
+        name: 'Sort',
+        description: 'Always reads Sort, and always a single pill.',
+        render: (c) => (
+          <FilterSortInTheme examples={[{ show: 'sort' }]} onClick={c} />
+        ),
+        args: { show: 'sort' },
+      },
+      {
+        id: 'sort-applied',
+        name: 'Sort, applied',
+        description: 'A tick shows that the list is not in its default order.',
+        render: (c) => (
+          <FilterSortInTheme
+            examples={[{ show: 'sort', applied: true }]}
+            onClick={c}
+          />
+        ),
+        args: { show: 'sort', applied: true },
+      },
+      {
+        id: 'sort-open',
+        name: 'Sort, open',
+        description: 'The menu with a sort chosen.',
+        render: (c) => (
+          <FilterSortInTheme
+            examples={[{ show: 'sort', applied: true }]}
+            open
+            onClick={c}
+          />
+        ),
+        args: { show: 'sort', applied: true },
+      },
+      {
+        id: 'filter-sort',
+        name: 'Filter and sort',
+        description: 'One filter with Sort.',
+        render: (c) => (
+          <FilterSortInTheme examples={[{ show: 'both' }]} onClick={c} />
+        ),
+        args: { show: 'both' },
+      },
+      {
+        id: 'filter-group-sort',
+        name: 'Filter group and sort',
+        description: 'Two, three or four filters, with one Sort.',
+        render: (c) => (
+          <FilterSortInTheme examples={FILTER_GROUPS_AND_SORT} onClick={c} />
+        ),
+        args: { show: 'both', group: true },
+      },
+      {
+        id: 'mobile',
+        name: 'Mobile',
+        description:
+          '32px tall instead of 38px. This page shows the size only.',
+        render: (c) => (
+          <FilterSortInTheme examples={FILTER_SORT_MOBILE} onClick={c} />
+        ),
+        args: { layout: 'mobile' },
+      },
+    ],
+  },
+  {
+    id: 'modal',
+    name: 'Modal',
+    group: 'Design system',
+    figma:
+      'SF-Internal-Dashboard, nodes 4231:8635 (web) and 2810:93624 (mobile)',
+    playground: MODAL_PLAYGROUND,
+    stories: [
+      {
+        id: 'playground',
+        name: 'Playground',
+        description:
+          'Change any option in Controls and the modal updates live.',
+      },
+      {
+        id: 'open',
+        name: 'Open',
+        description:
+          'The real modal over the page. Close it with the cross, Escape, a button or a click outside.',
+        render: (c) => <ModalOpener onClick={c} />,
+      },
+      {
+        id: 'two-buttons',
+        name: 'Two buttons',
+        description: 'A secondary and a primary button, both medium.',
+        render: (c) => modalModes({}, c),
+        args: { buttons: 'double' },
+      },
+      {
+        id: 'one-button',
+        name: 'One button',
+        description: 'One primary button across the modal, medium.',
+        render: (c) =>
+          modalModes({ buttons: 'single', primaryLabel: 'Button 1' }, c),
+        args: { buttons: 'single', primaryLabel: 'Button 1' },
+      },
+      {
+        id: 'mobile',
+        name: 'Mobile, two buttons',
+        description:
+          'On phones the modal is a sheet at the bottom of the screen, with larger text and the same medium buttons.',
+        render: (c) => modalModes({ layout: 'mobile' }, c),
+        args: { layout: 'mobile' },
+      },
+      {
+        id: 'mobile-one-button',
+        name: 'Mobile, one button',
+        description: 'One primary button across the sheet, medium.',
+        render: (c) =>
+          modalModes(
+            { layout: 'mobile', buttons: 'single', primaryLabel: 'Button 1' },
+            c,
+          ),
+        args: { layout: 'mobile', buttons: 'single', primaryLabel: 'Button 1' },
       },
     ],
   },

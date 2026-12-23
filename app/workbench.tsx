@@ -8,7 +8,12 @@
 import Image from 'next/image';
 import { useTheme } from 'next-themes';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { type Args, COMPONENTS, type Field } from './stories';
+import {
+  type Args,
+  COMPONENTS,
+  type Field,
+  MobileFilterToast,
+} from './stories';
 
 type Tab = 'controls' | 'actions' | 'code';
 
@@ -106,22 +111,8 @@ export function Workbench() {
   const [argsBy, setArgsBy] = useState<Record<string, Args>>({});
   const [tab, setTab] = useState<Tab>('controls');
   const [log, setLog] = useState<LogEntry[]>([]);
-  const [open, setOpen] = useState<Record<string, boolean>>({
-    foundations: true,
-    button: true,
-    'button-dock': true,
-    badge: true,
-    'ui-pill': true,
-    callout: true,
-    toast: true,
-    banner: true,
-    'search-bar': true,
-    'radio-button': true,
-    checkbox: true,
-    'input-field': true,
-    select: true,
-    dropdown: true,
-  });
+  // Components open in the sidebar. All start collapsed on every load.
+  const [open, setOpen] = useState<Record<string, boolean>>({});
   const [copied, setCopied] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
   // The theme is only known in the browser; label the toggle after mount so
@@ -168,6 +159,21 @@ export function Workbench() {
     setSelected(`${cId}--${sId}`);
   };
 
+  // Clicking a component opens it on its Playground (or its first page, for
+  // Foundations). Clicking the open one you are already on collapses it.
+  const clickComponent = (
+    c: (typeof COMPONENTS)[number],
+    expanded: boolean,
+  ) => {
+    if (expanded && !query && c.id === compId) {
+      setOpen((o) => ({ ...o, [c.id]: false }));
+      return;
+    }
+    setOpen((o) => ({ ...o, [c.id]: true }));
+    const first = c.stories.find((s) => s.id === 'playground') ?? c.stories[0];
+    choose(c.id, first.id);
+  };
+
   const onAction = useCallback((label: string) => {
     setLog((l) =>
       [
@@ -193,7 +199,7 @@ export function Workbench() {
   }, [query]);
 
   // Whether any component in the tree is open, for the Collapse all button.
-  const anyExpanded = COMPONENTS.some((c) => open[c.id] ?? c.id === compId);
+  const anyExpanded = COMPONENTS.some((c) => open[c.id]);
 
   const groups = useMemo(() => {
     const m = new Map<string, typeof filtered>();
@@ -250,9 +256,7 @@ export function Workbench() {
             // While searching every match is shown open, so there is
             // nothing to collapse.
             disabled={!!query || !anyExpanded}
-            onClick={() =>
-              setOpen(Object.fromEntries(COMPONENTS.map((c) => [c.id, false])))
-            }
+            onClick={() => setOpen({})}
           >
             <svg
               viewBox="0 0 16 16"
@@ -276,16 +280,14 @@ export function Workbench() {
             <div key={group} className="dev-group">
               <div className="dev-group-title">{group}</div>
               {comps.map((c) => {
-                const expanded = query ? true : (open[c.id] ?? c.id === compId);
+                const expanded = query ? true : !!open[c.id];
                 return (
                   <div key={c.id}>
                     <button
                       type="button"
                       className="dev-tree-comp"
                       aria-expanded={expanded}
-                      onClick={() =>
-                        setOpen((o) => ({ ...o, [c.id]: !expanded }))
-                      }
+                      onClick={() => clickComponent(c, expanded)}
                     >
                       <span
                         className="dev-caret"
@@ -422,14 +424,16 @@ export function Workbench() {
                       story’s settings when you open it.
                     </p>
                   )}
-                  {playground.fields.map((f) => (
-                    <Control
-                      key={f.key}
-                      field={f}
-                      value={args[f.key]}
-                      onChange={(v) => set(f.key, v)}
-                    />
-                  ))}
+                  {playground.fields
+                    .filter((f) => f.when?.(args) ?? true)
+                    .map((f) => (
+                      <Control
+                        key={f.key}
+                        field={f}
+                        value={args[f.key]}
+                        onChange={(v) => set(f.key, v)}
+                      />
+                    ))}
                   {hint && <p className="dev-hint">{hint}</p>}
                   <button
                     type="button"
@@ -485,6 +489,7 @@ export function Workbench() {
           </section>
         )}
       </main>
+      <MobileFilterToast />
     </div>
   );
 }

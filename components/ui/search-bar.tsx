@@ -5,9 +5,10 @@
 //
 //   mode     light | dark      set per field, whatever the app theme
 //   states   Default: placeholder showing.
-//            Pressed: the field is focused or has text; it takes the darker
-//            fill, the stronger icon, and shows the clear button once there
-//            is text to clear.
+//            Pressed: the field is focused or has text; the fill fades to a
+//            raised tone, and the clear button shows once there is text.
+//            Colours and fade follow spout-client-web's Buy and Borrow search.
+//            Focus from the keyboard also shows a ring; a click does not.
 //
 // A real <input type="search">: works controlled (value + onValueChange) or
 // uncontrolled (defaultValue). Orca tokens, plus the outline width and pill
@@ -53,6 +54,8 @@ export function SearchBar({
   const controlled = value !== undefined;
   const text = controlled ? value : inner;
   const input = useRef<HTMLInputElement>(null);
+  // Whether the field was reached with a pointer, which shows no focus ring.
+  const [pointer, setPointer] = useState(false);
 
   const update = (next: string) => {
     if (!controlled) setInner(next);
@@ -65,6 +68,12 @@ export function SearchBar({
       className={cn('search-bar', className)}
       data-mode={mode}
       data-filled={text !== '' || undefined}
+      data-pointer={pointer || undefined}
+      onPointerDown={() => setPointer(true)}
+      onBlur={(e) => {
+        // Moving between the text and the clear button stays in the bar.
+        if (!e.currentTarget.contains(e.relatedTarget)) setPointer(false);
+      }}
     >
       <span className="search-bar-icon" aria-hidden="true" />
       <input

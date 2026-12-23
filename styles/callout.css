@@ -9,6 +9,8 @@
 .callout {
   border-radius: var(--border-radius-8);
   text-align: center;
+  /* A long link or word breaks onto the next line instead of running out. */
+  overflow-wrap: anywhere;
   background-color: var(--callout-bg);
   color: var(--callout-text);
 }

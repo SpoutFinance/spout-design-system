@@ -11,12 +11,17 @@
 //   icon          the design's leading status icon, on by default
 //   onClose       shows the close button: the design's "persistent" toast,
 //                 which stays until dismissed
+//   open          shows the toast, on by default. Set it to false to close it,
+//                 from the close button or a timer
+//   slide         slides up from the bottom when it opens and back down when
+//                 it closes, for a toast at the bottom of the screen. Keep the
+//                 toast rendered and use `open`, so it has time to slide out
 //
 // Only the toast itself: showing, stacking and timing toasts out belong to
 // whatever presents them. Orca tokens, plus the shadow from the "Pending
 // design" block in styles/theme.css. Styles in styles/toast.css.
 
-import type { HTMLAttributes, ReactNode } from 'react';
+import { type HTMLAttributes, type ReactNode, useState } from 'react';
 import { cn } from '@/lib/utils';
 
 export type ToastType =
@@ -40,6 +45,10 @@ export interface ToastProps
   onClose?: () => void;
   /** Accessible name of the close button. */
   closeLabel?: string;
+  /** Whether the toast shows. */
+  open?: boolean;
+  /** Slides up from the bottom on opening, back down on closing. */
+  slide?: boolean;
 }
 
 export function Toast({
@@ -50,9 +59,18 @@ export function Toast({
   icon = true,
   onClose,
   closeLabel = 'Dismiss',
+  open = true,
+  slide = false,
   className,
+  onAnimationEnd,
   ...rest
 }: ToastProps) {
+  // Stays on the page after closing until it has slid out.
+  const [present, setPresent] = useState(open);
+  if (open && !present) setPresent(true);
+  if (!open && present && !slide) setPresent(false);
+  if (!open && !present) return null;
+
   return (
     <div
       // Errors interrupt; the other types wait for a pause.
@@ -60,6 +78,12 @@ export function Toast({
       className={cn('toast', className)}
       data-type={type}
       data-mode={mode}
+      data-slide={slide ? (open ? 'in' : 'out') : undefined}
+      onAnimationEnd={(e) => {
+        onAnimationEnd?.(e);
+        // By name: the slide in may only just have ended when it closes.
+        if (!open && e.animationName === 'toast-slide-out') setPresent(false);
+      }}
       {...rest}
     >
       <div className="toast-body">

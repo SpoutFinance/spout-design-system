@@ -1,0 +1,150 @@
+/* Filter and sort pills (components/ui/filter-pill.tsx), from
+   spout-client-web's FilterPill and FilterMenu, on Orca v1.0 tokens. What
+   Orca lacks comes from the "Pending design" block in styles/theme.css. The
+   tick and chevron are SVGs used as masks, so their colour comes from an Orca
+   icon token.
+
+   The pill: 38px tall (32px on mobile), 18px left and 14px right padding, 10px between parts,
+   a 1.25px outline inside the edge. The menu opens 8px below, at least 240px
+   wide: radius 16, 8px inset, 44px rows with radius 10. */
+
+.filter-pill {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+/* A group of filters: 12px apart, as on spout-client-web's Portfolio. Pills
+   that do not fit move to the next line. */
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-7);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.filter-pill-trigger {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: var(--fp-height, var(--pending-filter-pill-h));
+  padding: 0 var(--space-8) 0 var(--pending-filter-pill-pad);
+  border: none;
+  border-radius: var(--pending-radius-pill);
+  background-color: var(--fp-bg);
+  box-shadow: inset 0 0 0 var(--pending-stroke-search) var(--fp-line);
+  color: var(--fp-text);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--pending-motion-fast) ease;
+}
+.filter-pill-trigger:hover { background-color: var(--fp-hover); }
+.filter-pill-trigger:focus-visible {
+  outline: var(--space-2) solid var(--buy-focus-ring);
+  outline-offset: var(--space-2);
+}
+
+.filter-pill-check {
+  flex-shrink: 0;
+  width: var(--pending-icon-m);
+  height: var(--pending-icon-m);
+  background-color: var(--fp-icon);
+  mask: url("/icons/filter/check.svg") center / contain no-repeat;
+}
+/* On the pill, 8px more before the chevron. */
+.filter-pill-applied { margin-right: var(--space-5); }
+
+.filter-pill-chevron {
+  flex-shrink: 0;
+  width: var(--pending-icon-xs);
+  height: var(--pending-icon-xs);
+  background-color: var(--fp-icon);
+  mask: url("/icons/select/chevron.svg") center / contain no-repeat;
+  transition: rotate var(--pending-motion-chevron) ease;
+}
+.filter-pill[data-open] .filter-pill-chevron { rotate: 180deg; }
+
+.filter-pill-menu {
+  position: absolute;
+  top: calc(100% + var(--space-5));
+  right: 0;
+  z-index: 10;
+  display: flex;
+  min-width: var(--pending-filter-menu-w);
+  /* Ten rows; longer menus and short windows scroll. */
+  max-height: min(var(--pending-filter-menu-max), 70dvh);
+  overflow-y: auto;
+  box-sizing: border-box;
+  flex-direction: column;
+  padding: var(--space-5);
+  border-radius: var(--border-radius-16);
+  background-color: var(--fp-bg);
+  outline: var(--pending-stroke-menu) solid var(--fp-line);
+  box-shadow: var(--fp-shadow);
+  transform-origin: top right;
+  animation: filter-pill-menu-in var(--pending-motion-menu-in) ease-out;
+}
+.filter-pill[data-align='left'] .filter-pill-menu {
+  right: auto;
+  left: 0;
+  transform-origin: top left;
+}
+@keyframes filter-pill-menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .filter-pill-menu { animation: none; }
+  .filter-pill-chevron { transition: none; }
+}
+
+.filter-pill-option {
+  display: flex;
+  flex-shrink: 0;
+  height: var(--space-16);
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--space-7);
+  padding: 0 var(--space-7);
+  border-radius: var(--border-radius-10);
+  color: var(--fp-text);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--pending-motion-fast) ease;
+}
+.filter-pill-option[data-active] { background-color: var(--fp-hover); }
+.filter-pill-option:active { background-color: var(--fp-press); }
+
+/* The label takes the free space, so the tick sits on the right. */
+.filter-pill-label { flex: 1; }
+/* The whole row is the target, not the box alone. */
+.filter-pill-checkbox { pointer-events: none; }
+
+/* Mobile: 32px tall, all else the same. */
+.filter-pill[data-layout='mobile'] { --fp-height: var(--space-13); }
+@media (max-width: 767px) {
+  .filter-pill[data-layout='auto'] { --fp-height: var(--space-13); }
+}
+
+/* Modes. */
+.filter-pill[data-mode='light'] {
+  --fp-bg: var(--sm-color-bg-light-1);
+  --fp-line: var(--sm-color-border-light-1);
+  --fp-text: var(--sm-color-text-dark-primary);
+  --fp-icon: var(--sm-color-icon-4);
+  --fp-hover: var(--sm-color-bg-light-4);
+  --fp-press: var(--sm-color-bg-light-7);
+  --fp-shadow: var(--pending-shadow-menu-light);
+}
+.filter-pill[data-mode='dark'] {
+  --fp-bg: var(--sm-color-bg-dark-6);
+  --fp-line: var(--pending-color-border-dark-5);
+  --fp-text: var(--sm-color-text-light-primary);
+  --fp-icon: var(--sm-color-icon-1);
+  --fp-hover: var(--sm-color-bg-dark-2);
+  --fp-press: var(--pending-color-menu-press-dark);
+  --fp-shadow: var(--pending-shadow-menu-dark);
+}

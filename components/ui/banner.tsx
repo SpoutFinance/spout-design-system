@@ -50,7 +50,7 @@ export function Banner({
       data-mode={mode}
       {...rest}
     >
-      <p className="banner-text pending-font-ui-pill-s">{children}</p>
+      <p className="banner-text pending-font-nav-pill-s">{children}</p>
       {onDismiss && (
         <button
           type="button"

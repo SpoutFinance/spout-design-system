@@ -50,15 +50,26 @@
   --pending-icon-l: 18px;
   --pending-icon-m: 16px;
   --pending-icon-s: 14px;
-  /* The select's chevron is 20px (Orca: no icon set yet). */
-  --pending-icon-xl: 20px;
+  /* The select's chevron, 12px as in spout-client-web (Figma: 20px; Orca:
+     no icon set yet). */
+  --pending-icon-xs: 12px;
   /* Dropdown "more" button, 28 x 26px (Orca: no control sizes). */
   --pending-menu-button-w: 28px;
   --pending-menu-button-h: 26px;
-  /* Dropdown menu width, 160px in Figma, and its 1px outline (Orca: no
-     border width tokens). */
-  --pending-menu-w: 160px;
-  --pending-stroke-menu: 1px;
+  /* Width of the input field and the select, as in spout-client-web's panels
+     (Figma's input frames: 144px). */
+  --pending-field-w: 150px;
+  /* Narrowest dropdown menu: the select's width in spout-client-web's
+     panels (Figma: 160px). */
+  --pending-menu-w: 150px;
+  /* Primary button hover, spout-client-web's --cta-brand-hover. Orca's
+     cta.primary.hover (#011145) is nearly black; design to update it. */
+  --pending-color-cta-primary-hover: #041d56;
+  /* Narrowest pill tab, web and mobile: the width of one labelled "Pill 2",
+     so an empty or very short one keeps its shape (Orca: no component
+     sizes). */
+  --pending-pill-tab-min-w: 67px;
+  --pending-pill-tab-min-w-mobile: 65px;
   /* Background colour transition on hover (Orca: no motion tokens). */
   --pending-motion-fast: 140ms;
   /* Top divider stroke on the button dock, 2px in Figma (Orca: no border
@@ -66,15 +77,23 @@
   --pending-stroke-divider: 2px;
   /* One turn of the loading spinner (Orca: no motion tokens). */
   --pending-motion-spin: 800ms;
-  /* UI pill stroke, 1.5px outside the pill in Figma (Orca: no border
+  /* Nav pill stroke, 1.5px outside the pill in Figma (Orca: no border
      width tokens). */
   --pending-stroke-pill: 1.5px;
-  /* UI pill stroke colours. The Components file numbers its borders
+  /* Nav pill stroke colours. The Components file numbers its borders
      differently from Orca: its Light 1-4 are Orca's border.light.primary,
      .secondary, .tertiary and .1. Its Dark 4 and Dark 5 have no Orca token:
      Dark 4 (#041D56) matches no Orca primitive; Dark 5 matches one. */
   --pending-color-border-dark-4: #041d56;
   --pending-color-border-dark-5: var(--neutral-810);
+  /* Nav pill hover shimmer: a band of light that sweeps across, then rests.
+     Timing and strengths are the ones on spout-client-web's nav pills, not
+     from Figma (Orca: no motion tokens, and no such opacity steps). On light
+     it is full white, stronger than the app's 85%, so it can be seen. */
+  --pending-motion-shimmer: 1300ms;
+  --pending-color-shimmer-on-navy: rgba(255, 255, 255, 0.22);
+  --pending-color-shimmer-on-dark: rgba(255, 255, 255, 0.16);
+  --pending-color-shimmer-on-light: #ffffff;
   /* Toast shadow, as in Figma (Orca: no shadow or elevation tokens). */
   --pending-shadow-toast: 0 4px 12px 0 rgba(0, 0, 0, 0.1),
     0 1px 8px 0 rgba(17, 17, 17, 0.05);
@@ -87,9 +106,45 @@
   /* Input field and select outline, 1.5px inside the field in Figma (Orca:
      no border width tokens). */
   --pending-stroke-input: 1.5px;
-  /* Select and dropdown menu row hover on dark: white at 10% in Figma
-     (Orca: no hover backgrounds, and no 10% opacity step). */
-  --pending-color-menu-hover-dark: rgba(255, 255, 255, 0.1);
+  /* Input field outline while active on light: thicker than Figma's 1.5px. */
+  --pending-stroke-input-active-light: 2px;
+  /* Input field outline on dark at rest, from spout-client-web's amount
+     fields (Figma: #232222; Orca has no #303030). */
+  --pending-color-input-line-dark: #303030;
+  /* Select and dropdown menus: outline (also the select field's), row
+     height, tallest menu (twelve rows), shadow, opening animation, chevron
+     turn and the pressed row on dark. From spout-client-web's menus (Orca:
+     no border width, shadow or motion tokens, and no semantic token for
+     neutral-800). */
+  --pending-stroke-menu: 1px;
+  --pending-menu-row: 38px;
+  --pending-menu-max: 468px;
+  --pending-shadow-menu-light: 0 10px 22px rgba(0, 0, 0, 0.12);
+  --pending-shadow-menu-dark: 0 10px 22px rgba(0, 0, 0, 0.5);
+  --pending-motion-menu-in: 140ms;
+  --pending-motion-chevron: 160ms;
+  --pending-color-menu-press-dark: var(--neutral-800);
+  /* Filter and sort pills: height and left padding, and their menu's
+     narrowest width and tallest height (ten rows). From spout-client-web
+     (Orca: no component sizes, and no 18px space). */
+  --pending-filter-pill-h: 38px;
+  --pending-filter-pill-pad: 18px;
+  --pending-filter-menu-w: 240px;
+  --pending-filter-menu-max: 456px;
+  /* Modal: width and 1.5px outline from Figma, and the entrance animation of
+     spout-client-web's popups (Orca: no component sizes, border widths or
+     motion tokens). */
+  --pending-modal-w: 435px;
+  --pending-stroke-modal: 1.5px;
+  --pending-motion-modal: 200ms cubic-bezier(0.32, 0.72, 0, 1);
+  /* Mobile modal: Figma's phone width, for previews (the real one fills the
+     screen), and the slide of spout-client-web's bottom sheets. */
+  --pending-modal-w-mobile: 402px;
+  --pending-motion-modal-mobile: 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* Switch: the knob's shadow, from Figma, and its slide, from
+     spout-client-web (Orca: no shadow or motion tokens). */
+  --pending-shadow-switch: 0 2px 4px 0 rgba(39, 39, 39, 0.1);
+  --pending-motion-switch: 200ms;
   /* Radio button and checkbox sizes, 16 / 14 / 12px (Orca: no control
      sizes). Their outlines scale with the size. */
   --pending-control-l: 16px;
@@ -109,9 +164,24 @@
   --buy-focus-ring: rgba(255, 255, 255, 0.4);
 }
 
-/* UI pill type, Figma "Font / Semantic / UI Pill / Large, Medium, Small".
-   Orca v1.0 has no UI pill styles, so these are built from Orca's type
+/* Nav pill type, Figma "Font / Semantic / UI Pill / Large, Medium, Small".
+   Orca v1.0 has no nav pill styles, so these are built from Orca's type
    primitives until design adds them to the type scale. */
-.pending-font-ui-pill-l { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-15); line-height: var(--leading-20); letter-spacing: var(--tracking-0); }
-.pending-font-ui-pill-m { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-14); line-height: var(--leading-16); letter-spacing: var(--tracking-0); }
-.pending-font-ui-pill-s { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-12); line-height: var(--leading-14); letter-spacing: var(--tracking-0); }
+.pending-font-nav-pill-l { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-15); line-height: var(--leading-20); letter-spacing: var(--tracking-0); }
+.pending-font-nav-pill-m { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-14); line-height: var(--leading-16); letter-spacing: var(--tracking-0); }
+.pending-font-nav-pill-s { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-12); line-height: var(--leading-14); letter-spacing: var(--tracking-0); }
+/* Pill tabs: the large nav pill type on the web, the medium one on phones. */
+.pending-font-pill-tabs-auto { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-15); line-height: var(--leading-20); letter-spacing: var(--tracking-0); }
+@media (max-width: 767px) {
+  .pending-font-pill-tabs-auto { font-family: var(--font-ui); font-weight: var(--weight-600); font-size: var(--size-14); line-height: var(--leading-16); letter-spacing: var(--tracking-0); }
+}
+
+/* Modal type, from Figma: the title bar is 17 / 20 Regular and the heading
+   18 / 24 Medium. Orca has no 17px size, and its 18px heading is SemiBold. */
+.pending-font-modal-title { font-family: var(--font-ui); font-weight: var(--weight-400); font-size: 1.0625rem; line-height: var(--leading-20); letter-spacing: var(--tracking-0); }
+.pending-font-modal-heading { font-family: var(--font-ui); font-weight: var(--weight-500); font-size: var(--size-18); line-height: var(--leading-24); letter-spacing: var(--tracking-0); }
+/* On mobile: title 18 / 24 Medium, heading 18 / 28 Medium, subheading 17 / 28
+   Regular. */
+.pending-font-modal-title-mobile { font-family: var(--font-ui); font-weight: var(--weight-500); font-size: var(--size-18); line-height: var(--leading-24); letter-spacing: var(--tracking-0); }
+.pending-font-modal-heading-mobile { font-family: var(--font-ui); font-weight: var(--weight-500); font-size: var(--size-18); line-height: var(--leading-28); letter-spacing: var(--tracking-0); }
+.pending-font-modal-subheading-mobile { font-family: var(--font-ui); font-weight: var(--weight-400); font-size: 1.0625rem; line-height: var(--leading-28); letter-spacing: var(--tracking-0); }

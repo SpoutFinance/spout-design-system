@@ -30,6 +30,12 @@
   --cta-disabled-bg: var(--sm-color-cta-disabled-1);
 }
 
+/* No background: the fill and top line go, the frame and spacing stay. */
+.btn-dock[data-background='none'] {
+  background-color: transparent;
+  box-shadow: none;
+}
+
 /* Both buttons share the width equally in the double layout. */
 .btn-dock > .cta-btn {
   flex: 1 1 0;

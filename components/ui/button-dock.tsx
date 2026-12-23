@@ -8,6 +8,8 @@
 //   size     lg | md | sm            the CtaButton size; dock 96 / 88 / 76 tall
 //   mode     light | dark            surface.primary fill, divider.1 top line;
 //            set per dock, whatever the app theme (default light)
+//   background  true | false       false removes the fill and the top line and
+//            keeps the frame and spacing, so the page shows through
 //
 // Built from CtaButton, so the buttons keep its hover, disabled and loading
 // states. Orca tokens only; styles in styles/button-dock.css. The dock fills
@@ -30,6 +32,9 @@ export interface ButtonDockProps
   size?: CtaSize;
   /** Light or dark dock, whatever the app theme. Default light. */
   mode?: ButtonDockMode;
+  /** False removes the fill and top line; size and spacing stay. Default
+      true. */
+  background?: boolean;
   /** The main action, on the right in a double dock. */
   primary: ButtonDockAction;
   /** Adds a secondary button on the left: the design's double layout. */
@@ -39,6 +44,7 @@ export interface ButtonDockProps
 export function ButtonDock({
   size = 'lg',
   mode = 'light',
+  background = true,
   primary,
   secondary,
   className,
@@ -50,6 +56,7 @@ export function ButtonDock({
       className={cn('btn-dock', className)}
       data-layout={secondary ? 'double' : 'single'}
       data-mode={mode}
+      data-background={background ? undefined : 'none'}
       {...rest}
     >
       {secondary &&

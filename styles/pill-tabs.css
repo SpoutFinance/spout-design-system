@@ -1,0 +1,83 @@
+/* Pill tabs (components/ui/pill-tabs.tsx, Figma SF-Internal-Dashboard
+   3377:15173 desktop and 3377:15462 mobile), on Orca v1.0 tokens. Pill
+   corners, outline and type come from the "Pending design" block in
+   styles/theme.css.
+
+   Figma: 16px side padding, 10px (web) or 8px (mobile) top and bottom, plus a
+   1.5px outline that takes up space: 43 and 35px tall. 32px apart on the web;
+   16px both ways on mobile. Figma shows dark only and no hover: the light
+   colours and the hover follow spout-client-web's portfolio tabs. */
+
+.pill-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-9) var(--space-13);
+}
+.pill-tabs[data-layout='mobile'] { gap: var(--space-9); }
+.pill-tab[data-layout='mobile'] {
+  --pill-tab-py: var(--space-5);
+  --pill-tab-min-w: var(--pending-pill-tab-min-w-mobile);
+}
+@media (max-width: 767px) {
+  .pill-tabs[data-layout='auto'] { gap: var(--space-9); }
+  .pill-tab[data-layout='auto'] {
+    --pill-tab-py: var(--space-5);
+    --pill-tab-min-w: var(--pending-pill-tab-min-w-mobile);
+  }
+}
+
+/* Four short pills on one mobile line: the wide margin leaves the fourth no
+   room there, so it starts the second line. */
+.pill-tabs[data-full-line] > .pill-tab:last-child { margin-inline-end: 60%; }
+
+.pill-tab {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  min-width: var(--pill-tab-min-w, var(--pending-pill-tab-min-w));
+  max-width: 100%;
+  /* The outline is drawn inside, and the padding makes room for it. */
+  padding: calc(var(--pill-tab-py, var(--space-6)) + var(--pending-stroke-pill))
+    calc(var(--space-9) + var(--pending-stroke-pill));
+  border: none;
+  border-radius: var(--pending-radius-pill);
+  background-color: var(--pill-tab-bg);
+  box-shadow: inset 0 0 0 var(--pending-stroke-pill) var(--pill-tab-line);
+  color: var(--pill-tab-text);
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--pending-motion-fast) ease;
+}
+/* No text: an invisible character keeps the pill one line tall. */
+.pill-tab:empty::before { content: "\200b"; }
+.pill-tab:hover:not(:disabled) { background-color: var(--pill-tab-hover); }
+.pill-tab:focus-visible {
+  outline: var(--space-2) solid var(--buy-focus-ring);
+  outline-offset: var(--space-2);
+}
+.pill-tab:disabled {
+  color: var(--sm-color-text-disabled-1);
+  cursor: not-allowed;
+}
+
+/* Secondary, per mode. */
+.pill-tab[data-mode='dark'] {
+  --pill-tab-bg: var(--sm-color-bg-dark-6);
+  --pill-tab-hover: var(--sm-color-bg-dark-3);
+  --pill-tab-line: var(--pending-color-border-dark-5);
+  --pill-tab-text: var(--sm-color-text-light-secondary);
+}
+.pill-tab[data-mode='light'] {
+  --pill-tab-bg: var(--sm-color-bg-light-1);
+  --pill-tab-hover: var(--sm-color-bg-light-4);
+  --pill-tab-line: var(--sm-color-border-light-1);
+  --pill-tab-text: var(--sm-color-text-grey-3);
+}
+/* Default (the chosen pill in a group), the same in both modes. */
+.pill-tab[data-state='default'] {
+  --pill-tab-bg: var(--sm-color-cta-primary);
+  --pill-tab-hover: var(--sm-color-cta-primary);
+  --pill-tab-line: var(--pending-color-border-dark-4);
+  --pill-tab-text: var(--sm-color-text-light-secondary);
+}

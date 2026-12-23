@@ -20,6 +20,10 @@
   color: var(--badge-text);
 }
 
+/* Squarish instead of pill corners: one step rounder than Orca's 4px for
+   tags. Not in Figma. */
+.badge[data-shape='square'] { border-radius: var(--border-radius-6); }
+
 .badge-icon {
   flex-shrink: 0;
   width: var(--pending-icon-m);

@@ -20,11 +20,19 @@
     var(--banner-line);
 }
 
+/* Phones (Orca's mobile grid, up to 767px): 128px sides would leave the text a
+   narrow column. 48px still clears the close button. Not in Figma. */
+@media (max-width: 767px) {
+  .banner { padding-inline: var(--space-17); }
+}
+
 .banner-text {
   flex: 1;
   min-width: 0;
   margin: 0;
   text-align: center;
+  /* A long link or word breaks onto the next line instead of running out. */
+  overflow-wrap: anywhere;
   color: var(--sm-color-text-light-primary);
 }
 

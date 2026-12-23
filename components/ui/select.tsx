@@ -4,11 +4,17 @@
 // closed field) and "Select - Main" (Figma 383:2200, the field with its
 // menu), as one component.
 //
-//   options   { value, label, icon?, disabled? }[]; icon fills the design's
-//             18px logo slot, such as a stock logo
+//   options   { value, label, icon?, disabled? }[]
+//   versions  Plain, or With icon as soon as any option has an `icon`: the
+//             icon sits in a grey square on the left (14px in an 18px
+//             square); `icon: true` shows the square empty. All else stays
+//             the same (Figma SF-Internal-Dashboard 4491:8454)
 //   mode      light | dark          set per select, whatever the app theme
 //   states    Default, Clicked (menu open), Selected, Disabled; options show
 //             a hover row and a check on the selected one
+//
+// The look, sizes and motion are the ones on spout-client-web's Trade panel
+// field and its menu (FilterMenu, compact), not Figma's.
 //
 // Behaves like a native select, following the WAI-ARIA "select-only
 // combobox" pattern: click or Enter / Space / arrows open it; arrows,
@@ -32,7 +38,8 @@ export type SelectMode = 'light' | 'dark';
 export interface SelectOption {
   value: string;
   label: string;
-  /** Shown in the 18px logo slot before the label. */
+  /** Shown at 14px in the grey square before the label; true leaves the
+      square empty. */
   icon?: ReactNode;
   disabled?: boolean;
 }
@@ -44,10 +51,12 @@ export interface SelectProps {
   onValueChange?: (value: string) => void;
   /** Shown while nothing is chosen. */
   placeholder?: string;
-  /** Logo slot content while nothing is chosen. */
+  /** The tile's icon while nothing is chosen. */
   placeholderIcon?: ReactNode;
   mode?: SelectMode;
   disabled?: boolean;
+  /** Fill the container instead of the standard 150px. */
+  fullWidth?: boolean;
   /** Start with the menu open (for previews and docs). */
   defaultOpen?: boolean;
   id?: string;
@@ -65,6 +74,7 @@ export function Select({
   placeholderIcon,
   mode = 'light',
   disabled = false,
+  fullWidth = false,
   defaultOpen = false,
   id,
   className,
@@ -96,11 +106,23 @@ export function Select({
     return () => document.removeEventListener('mousedown', onDown);
   }, [open]);
 
-  const show = (start?: number) => {
-    const at = options.findIndex((o) => o.value === selected);
-    setActive(start ?? (at >= 0 ? at : (enabled[0] ?? -1)));
+  const chosen = options.findIndex((o) => o.value === selected);
+  // The row the keyboard starts from: the chosen one, or the first.
+  const start = chosen >= 0 ? chosen : (enabled[0] ?? -1);
+
+  // Opened with a pointer, no row is highlighted until one is hovered.
+  const show = (keyboard: boolean) => {
+    setActive(keyboard ? start : -1);
     setOpen(true);
   };
+
+  // A long menu scrolls to keep the keyboard's row in view.
+  useEffect(() => {
+    if (open && active >= 0)
+      document
+        .getElementById(`${baseId}-opt-${active}`)
+        ?.scrollIntoView({ block: 'nearest' });
+  }, [open, active, baseId]);
 
   const choose = (i: number) => {
     const o = options[i];
@@ -114,18 +136,15 @@ export function Select({
   const step = (dir: 1 | -1) => {
     if (!enabled.length) return;
     const pos = enabled.indexOf(active);
-    const next =
-      pos < 0
-        ? enabled[dir === 1 ? 0 : enabled.length - 1]
-        : enabled[Math.min(Math.max(pos + dir, 0), enabled.length - 1)];
-    setActive(next);
+    if (pos < 0) return setActive(start);
+    setActive(enabled[Math.min(Math.max(pos + dir, 0), enabled.length - 1)]);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (!open) {
       if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) {
         e.preventDefault();
-        show();
+        show(true);
       }
       return;
     }
@@ -164,7 +183,7 @@ export function Select({
   return (
     <div
       ref={root}
-      className={cn('select', className)}
+      className={cn('select', fullWidth && 'select-full', className)}
       data-mode={mode}
       data-open={open || undefined}
     >
@@ -181,13 +200,13 @@ export function Select({
           open && active >= 0 ? `${baseId}-opt-${active}` : undefined
         }
         disabled={disabled}
-        onClick={() => (open ? setOpen(false) : show())}
+        onClick={() => (open ? setOpen(false) : show(false))}
         onKeyDown={onKeyDown}
         {...aria}
       >
         <span className="select-value">
           {(current?.icon ?? placeholderIcon) && (
-            <span className="select-logo" aria-hidden="true">
+            <span className="select-tile" aria-hidden="true">
               {current?.icon ?? placeholderIcon}
             </span>
           )}
@@ -199,7 +218,13 @@ export function Select({
       </button>
 
       {open && (
-        <div id={listId} role="listbox" className="select-menu" tabIndex={-1}>
+        <div
+          id={listId}
+          role="listbox"
+          className="select-menu"
+          tabIndex={-1}
+          onMouseLeave={() => setActive(-1)}
+        >
           {options.map((o, i) => (
             // Options are not focusable and take no keys of their own: focus
             // stays on the combobox, which points at the highlighted option
@@ -222,11 +247,11 @@ export function Select({
             >
               <span className="select-value">
                 {o.icon && (
-                  <span className="select-logo" aria-hidden="true">
+                  <span className="select-tile" aria-hidden="true">
                     {o.icon}
                   </span>
                 )}
-                <span className="select-text sm-font-input-l-strong">
+                <span className="select-text sm-font-label-m-strong">
                   {o.label}
                 </span>
               </span>

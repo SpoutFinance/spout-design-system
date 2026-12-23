@@ -1,0 +1,225 @@
+/* Modal (components/ui/modal.tsx, Figma SF-Internal-Dashboard 4231:8635), on
+   Orca v1.0 tokens. The width, outline width, animation and two type styles
+   come from the "Pending design" block in styles/theme.css.
+
+   435px wide, radius 12 (as in Figma; Orca suggests 16 for modals), a 1.5px
+   outline inside the edge. Title bar 60px with a 1.5px line under it. The
+   content has 24px at the top and sides; the buttons have 24px below and 36px
+   above (Figma: 25 and 40), 12px apart. Figma shows dark only; light uses the
+   matching Orca tokens. */
+
+.modal {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: var(--pending-modal-w);
+  max-width: 100%;
+  border-radius: var(--border-radius-12);
+  background-color: var(--modal-bg);
+  color: var(--modal-text);
+  text-align: left;
+}
+/* The outline, over the title bar's fill, and inside so it takes no space. */
+.modal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 var(--pending-stroke-modal) var(--modal-line);
+  pointer-events: none;
+}
+
+.modal-header {
+  box-sizing: border-box;
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-9);
+  min-height: var(--space-20);
+  padding: var(--space-10) var(--space-11);
+  border-radius: var(--border-radius-12) var(--border-radius-12) 0 0;
+  background-color: var(--modal-header-bg);
+  box-shadow: inset 0 calc(var(--pending-stroke-modal) * -1) 0 var(--modal-line);
+}
+.modal-title,
+.modal-heading,
+.modal-subheading {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.modal-subheading { color: var(--modal-text-secondary); }
+
+.modal-close {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  padding: 0;
+  border: none;
+  border-radius: var(--border-radius-4);
+  background-color: var(--modal-close-bg);
+  cursor: pointer;
+  transition: background-color var(--pending-motion-fast) ease;
+}
+/* A 44px target around the 20px button, easier to tap. */
+.modal-close::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--space-7) * -1);
+}
+.modal-close:hover { background-color: var(--modal-close-hover); }
+.modal-close:focus-visible {
+  outline: var(--space-2) solid var(--buy-focus-ring);
+  outline-offset: var(--space-2);
+}
+/* The design's cross, at its own size. */
+.modal-close-icon {
+  width: 100%;
+  height: 100%;
+  background-color: var(--modal-icon);
+  mask: url("/icons/modal/close.svg") center no-repeat;
+}
+
+.modal-body {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--space-11);
+  padding: var(--space-11);
+}
+.modal-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* With buttons: 12px here and the dock's own 24px make the 36px gap. */
+.modal-body:has(+ .modal-actions) { padding-bottom: var(--space-7); }
+.modal > .modal-actions {
+  flex-shrink: 0;
+  gap: var(--space-7);
+  /* The modal floats, so it needs no room for a phone's home indicator. */
+  padding-bottom: var(--space-11);
+}
+
+/* Mobile (Figma 2810:93624): a sheet on the bottom edge. Rounded at the top
+   only, a 2px top line instead of the outline, a 24px cross and the dock's own
+   20px between the buttons. Same 24 / 36 / 24px spacing as the web (Figma:
+   24 / 34 / 34), plus room for the phone's home indicator. */
+.modal[data-layout='mobile'] {
+  width: var(--pending-modal-w-mobile);
+  border-radius: var(--border-radius-16) var(--border-radius-16) 0 0;
+}
+.modal[data-layout='mobile']::after {
+  box-shadow: inset 0 var(--pending-stroke-divider) 0 var(--modal-line);
+}
+.modal[data-layout='mobile'] > .modal-header {
+  border-radius: var(--border-radius-16) var(--border-radius-16) 0 0;
+}
+.modal[data-layout='mobile'] .modal-close {
+  width: var(--space-11);
+  height: var(--space-11);
+}
+.modal[data-layout='mobile'] .modal-close::before {
+  inset: calc(var(--space-6) * -1);
+}
+.modal[data-layout='mobile'] .modal-close-icon {
+  mask-image: url("/icons/modal/close-mobile.svg");
+}
+.modal[data-layout='mobile'] .modal-text { gap: var(--space-6); }
+.modal[data-layout='mobile'] > .modal-body:last-child,
+.modal[data-layout='mobile'] > .modal-actions {
+  padding-bottom: calc(var(--space-11) + env(safe-area-inset-bottom, 0px));
+}
+.modal[data-layout='mobile'] > .modal-actions { gap: var(--space-10); }
+
+.modal[data-mode='light'] {
+  --modal-bg: var(--sm-color-surface-light-secondary);
+  --modal-header-bg: var(--sm-color-surface-light-primary);
+  --modal-line: var(--sm-color-border-light-1);
+  --modal-text: var(--sm-color-text-dark-primary);
+  --modal-text-secondary: var(--sm-color-text-grey-3);
+  --modal-icon: var(--sm-color-icon-4);
+  --modal-close-bg: var(--sm-color-bg-light-6);
+  --modal-close-hover: var(--sm-color-bg-light-7);
+}
+.modal[data-mode='dark'] {
+  --modal-bg: var(--sm-color-surface-dark-secondary);
+  --modal-header-bg: var(--sm-color-bg-dark-8);
+  --modal-line: var(--sm-color-border-dark-1);
+  --modal-text: var(--sm-color-text-light-primary);
+  --modal-text-secondary: var(--sm-color-text-grey-2);
+  --modal-icon: var(--sm-color-icon-1);
+  --modal-close-bg: var(--sm-color-bg-dark-4);
+  --modal-close-hover: var(--sm-color-bg-dark-1);
+}
+
+/* Over the page. The dialog fills the screen and scrolls when the modal is
+   taller than it, so menus inside the modal are never cut off. */
+.modal-dialog {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: var(--space-10);
+  border: none;
+  outline: none;
+  overflow: auto;
+  background: transparent;
+}
+.modal-dialog[open] {
+  display: grid;
+  /* The column is the screen's width, so the modal narrows on phones. */
+  grid-template-columns: minmax(0, 1fr);
+  align-items: safe center;
+  justify-items: center;
+}
+.modal-dialog[open] > .modal { animation: modal-in var(--pending-motion-modal) both; }
+
+/* Mobile: the sheet spans the screen, sits on its bottom edge and slides up.
+   A strip of the page always shows above it. */
+.modal-dialog[data-layout='mobile'] {
+  padding: var(--space-21) 0 0;
+  scrollbar-width: none;
+}
+.modal-dialog[data-layout='mobile'][open] { align-items: safe end; }
+.modal-dialog[data-layout='mobile'][open] > .modal {
+  width: 100%;
+  animation: modal-sheet-in var(--pending-motion-modal-mobile) both;
+}
+
+/* The page behind: Orca's scrim steps, stronger on dark. */
+.modal-dialog::backdrop {
+  background-color: color-mix(
+    in srgb,
+    var(--sm-color-surface-dark-primary) calc(var(--opacity-10) * 100%),
+    transparent
+  );
+}
+.modal-dialog[data-mode='dark']::backdrop {
+  background-color: color-mix(
+    in srgb,
+    var(--sm-color-surface-dark-primary) calc(var(--opacity-12) * 100%),
+    transparent
+  );
+}
+html:has(.modal-dialog[open]) { overflow: hidden; }
+
+@keyframes modal-in {
+  from { opacity: 0; translate: 0 var(--space-5); }
+}
+@keyframes modal-sheet-in {
+  from { translate: 0 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .modal-dialog[open] > .modal,
+  .modal-dialog[data-layout='mobile'][open] > .modal { animation: none; }
+}

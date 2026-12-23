@@ -3,15 +3,20 @@
    block in styles/theme.css. Type is sm-font-input-l-strong (15 / 24,
    Medium), set on the input.
 
-   Figma: 144 x 32px frames, radius 6, a 1.5px outline inside the edge, text
+   150 x 32px, or as wide as its container with fullWidth (Figma: 144 x 32px
+   frames), radius 6, a 1.5px outline inside the edge, text
    right-aligned 10px inside the outline. The Components file numbers its
    border colours differently from Orca, so each is mapped by value: its
    Border / Light 1-4 are Orca's border.light.primary, .secondary, .tertiary
-   and border.light.1. */
+   and border.light.1.
+
+   The dark outline and placeholder, the Disabled look and the fade are the
+   ones on spout-client-web's Buy and Borrow amount fields, not Figma's. */
 
 .input-field {
   box-sizing: border-box;
-  width: 100%;
+  width: var(--pending-field-w);
+  max-width: 100%;
   height: var(--space-13);
   padding: 0 calc(var(--space-6) + var(--pending-stroke-input));
   border: none;
@@ -22,44 +27,36 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
   /* Inside the edge, like Figma's stroke, so the field stays 32px tall. */
-  box-shadow: inset 0 0 0 var(--pending-stroke-input) var(--if-line);
+  box-shadow: inset 0 0 0 var(--if-stroke, var(--pending-stroke-input)) var(--if-line);
+  transition: box-shadow var(--pending-motion-fast) ease;
 }
+.input-field-full { width: 100%; }
 .input-field::placeholder { color: var(--if-placeholder); opacity: 1; }
-.input-field:disabled { cursor: not-allowed; }
 
 /* Default. */
 .input-field[data-mode='light'] {
   --if-bg: var(--sm-color-bg-light-1);
   --if-line: var(--sm-color-border-light-1);
   --if-text: var(--sm-color-text-dark-primary);
-  /* Figma uses text.dark.secondary (#C0C0C0, 1.8:1 on white), which Orca
-     says not to use on light surfaces; Orca's placeholder token instead. */
   --if-placeholder: var(--sm-color-text-placeholder);
 }
 .input-field[data-mode='dark'] {
   --if-bg: var(--sm-color-bg-dark-1);
-  --if-line: var(--sm-color-border-dark-1);
+  --if-line: var(--pending-color-input-line-dark);
   --if-text: var(--sm-color-text-light-primary);
-  --if-placeholder: var(--sm-color-text-light-secondary);
+  --if-placeholder: var(--sm-color-text-grey-2);
 }
 
-/* Active: focused. */
-.input-field[data-mode='light']:focus { --if-line: var(--sm-color-border-dark-3); }
-.input-field[data-mode='dark']:focus { --if-line: var(--sm-color-border-light-primary); }
-
-/* Warning and error, in both modes and whatever the focus. */
-.input-field[data-status='warning'] { --if-line: var(--sm-color-border-light-secondary); }
-.input-field[data-status='error'] { --if-line: var(--sm-color-border-light-tertiary); }
-
-/* Disabled. */
-.input-field[data-mode='light']:disabled {
-  --if-bg: var(--sm-color-bg-light-2);
-  --if-line: var(--sm-color-border-light-1);
-  --if-text: var(--sm-color-text-disabled-3);
-  --if-placeholder: var(--sm-color-text-disabled-3);
+/* Active: focused, or holding an amount. The outline is 2px on light. */
+.input-field[data-mode='light']:is(:focus, [data-filled]):enabled {
+  --if-line: var(--sm-color-border-dark-3);
+  --if-stroke: var(--pending-stroke-input-active-light);
 }
-.input-field[data-mode='dark']:disabled {
-  --if-line: var(--sm-color-border-dark-2);
-  --if-text: var(--sm-color-text-disabled-1);
-  --if-placeholder: var(--sm-color-text-disabled-1);
-}
+.input-field[data-mode='dark']:is(:focus, [data-filled]):enabled { --if-line: var(--sm-color-border-light-primary); }
+
+/* Warning and error win over Active, but not over Disabled. */
+.input-field[data-mode][data-status='warning']:enabled { --if-line: var(--sm-color-border-light-secondary); }
+.input-field[data-mode][data-status='error']:enabled { --if-line: var(--sm-color-border-light-tertiary); }
+
+/* Disabled: the whole field at half strength, as in the app. */
+.input-field:disabled { opacity: var(--opacity-10); cursor: not-allowed; }

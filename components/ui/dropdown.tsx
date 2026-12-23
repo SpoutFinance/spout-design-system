@@ -1,18 +1,19 @@
 'use client';
 
 // Dropdown from the Components file (Figma 471:7484): a "more" (•••) button
-// that opens a menu of actions.
+// that opens the select's menu, for actions or for choosing one of a few.
 //
-//   items    { label, icon?, onSelect, disabled? }[]; icon fills the 18px
-//            slot before the label
+//   items    { label, selected?, icon?, onSelect, disabled? }[]; selected
+//            shows the check, icon fills an 18px slot before the label
 //   mode     light | dark       set per dropdown, whatever the app theme
 //   states   Default, Hover, Pressed (menu open); menu rows have a hover row
 //
 // Follows the WAI-ARIA menu button pattern: click or Enter / Space / Down
 // opens the menu and focuses the first item (Up: the last); arrows, Home and
 // End move; Enter or Space runs the item; Escape closes and returns focus to
-// the button; Tab or a click outside closes. Orca tokens, plus sizes and
-// the dark row hover from the "Pending design" block in styles/theme.css.
+// the button; Tab or a click outside closes. The menu looks and moves like
+// the select's, which follows spout-client-web. Orca tokens, plus sizes,
+// shadow and motion from the "Pending design" block in styles/theme.css.
 // Styles in styles/dropdown.css.
 
 import {
@@ -29,6 +30,9 @@ export type DropdownMode = 'light' | 'dark';
 
 export interface DropdownItem {
   label: string;
+  /** For menus that choose one of a few: true shows the check. Leave it out
+      of every item in a menu of actions. */
+  selected?: boolean;
   /** Shown in the 18px slot before the label. */
   icon?: ReactNode;
   onSelect?: () => void;
@@ -63,6 +67,9 @@ export function Dropdown({
   const enabled = items
     .map((it, i) => (it.disabled ? -1 : i))
     .filter((i) => i >= 0);
+  // A menu of choices, not actions; the keyboard starts at the chosen one.
+  const choices = items.some((it) => it.selected !== undefined);
+  const first = enabled.find((i) => items[i].selected) ?? enabled[0];
 
   useEffect(() => {
     if (open && focusAt !== null) {
@@ -94,7 +101,7 @@ export function Dropdown({
   const onButtonKey = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      openAt(enabled[0]);
+      openAt(first);
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       openAt(enabled[enabled.length - 1]);
@@ -170,7 +177,9 @@ export function Dropdown({
                 itemRefs.current[i] = el;
               }}
               type="button"
-              role="menuitem"
+              {...(choices
+                ? { role: 'menuitemradio', 'aria-checked': !!it.selected }
+                : { role: 'menuitem' })}
               className="dropdown-item"
               disabled={it.disabled}
               tabIndex={-1}
@@ -184,7 +193,12 @@ export function Dropdown({
                   {it.icon}
                 </span>
               )}
-              <span className="sm-font-input-l-strong">{it.label}</span>
+              <span className="dropdown-item-label sm-font-label-m-strong">
+                {it.label}
+              </span>
+              {it.selected && (
+                <span className="dropdown-check" aria-hidden="true" />
+              )}
             </button>
           ))}
         </div>
