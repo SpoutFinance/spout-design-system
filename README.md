@@ -1,6 +1,6 @@
 # spout-design-system
 
-Spout Finance's design-system components, with a Storybook-style workbench to browse and test them.
+Spout Finance's design-system components, with a workbench to browse and test them.
 
 ## Use the components in your project
 
