@@ -1,0 +1,23 @@
+# AWS Amplify build spec for the design system workbench (Next.js).
+# No environment variables are needed.
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        # pnpm, pinned by "packageManager" in package.json. The hoisted linker
+        # gives a flat node_modules, which Amplify can package.
+        - corepack enable
+        - corepack prepare --activate
+        - pnpm install --frozen-lockfile --config.node-linker=hoisted
+    build:
+      commands:
+        - pnpm run build
+  artifacts:
+    baseDirectory: .next
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
+      - .next/cache/**/*
